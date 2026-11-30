@@ -1,42 +1,22 @@
 "use client"
-import React from "react"
-import { GripVertical } from "lucide-react"
 import { Student } from "./courseForm"
 import { cn } from "@/lib/utils"
+import { User } from "lucide-react"
 
 interface StudentBlockProps {
   student: Student
-  draggable?: boolean
-  onDragStart?: (e: React.DragEvent, student: Student, fromGroup?: string, fromSection?: string) => void
-  onDragEnd?: () => void
-  className?: string
-  isDimmed?: boolean
-  fromGroup?: string
-  fromSection?: string
 }
 
 export const StudentBlock = ({
   student,
-  draggable = true,
-  onDragStart,
-  onDragEnd,
-  className = "",
-  isDimmed = false,
-  fromGroup,
-  fromSection,
 }: StudentBlockProps) => {
   return (
     <div
-      draggable={draggable}
-      onDragStart={(e) => onDragStart?.(e, student, fromGroup ?? "", fromSection ?? "")}
-      onDragEnd={() => onDragEnd?.()}
       className={cn(
-        `flex items-center gap-2 p-2 bg-white rounded border border-slate-200 hover:bg-slate-100 cursor-move transition-all select-none`,
-        isDimmed ? "opacity-40" : "",
-        className
+        `flex w-full items-center gap-2 p-2 bg-white rounded border border-slate-200 hover:bg-slate-100 cursor-move transition-all select-none`,
       )}
     >
-      <GripVertical className="size-4 text-slate-400 shrink-0" />
+      <User className="size-4 text-slate-400 shrink-0" />
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium text-slate-900 truncate">
           {student.full_name ?? "Unknown"}
