@@ -229,17 +229,24 @@ export const GroupCard = ({
           .map((student) => (
             <div key={student.email ?? student.full_name} className="flex items-center gap-1">
               <StudentBlock student={student} />
-              <Button
-                type="button"
-                size="sm"
-                variant="ghost"
-                className="h-8 w-8 flex-shrink-0 p-0 text-slate-500 hover:text-red-600"
-                aria-label={`Unassign ${student.full_name ?? student.email ?? "student"} from ${group.name}`}
-                title="Unassign student"
-                onClick={() => onUnassignStudent(sectionKey, group.name, student)}
-              >
-                <UserMinus className="h-4 w-4" />
-              </Button>
+              <UnassignDialog
+                title={`Unassign ${student.full_name ?? student.email ?? "student"}?`}
+                description={`Move ${student.full_name ?? student.email ?? "This student"} from ${group.name} to the unassigned students list.`}
+                confirmText="Unassign Student"
+                onConfirm={() => onUnassignStudent(sectionKey, group.name, student)}
+                trigger={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 w-8 flex-shrink-0 p-0 text-slate-500 hover:text-red-600"
+                    aria-label={`Unassign ${student.full_name ?? student.email ?? "student"} from ${group.name}`}
+                    title="Unassign student"
+                  >
+                    <UserMinus className="h-4 w-4" />
+                  </Button>
+                }
+              />
             </div>
           ))}
       </div>
