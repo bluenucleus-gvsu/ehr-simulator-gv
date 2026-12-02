@@ -14,7 +14,7 @@ export const routes = {
   },
 
   auth: {
-    root: "/auth", // prefix for middleware path matching (like caseBuilder.root — not a navigable route)
+    root: "/auth", // prefix for middleware path matching
     e2e: { getHref: () => "/auth/e2e-login" },
     login: { getHref: () => "/auth/login" },
     callback: { getHref: () => "/auth/callback" },
@@ -42,7 +42,9 @@ export const routes = {
       archived: { getHref: () => "/workspace/courses?view=archived" },
       new: { getHref: () => "/workspace/courses/new" },
       id: {
-        getHref: (courseId: string) => `/workspace/courses/${courseId}`,
+        edit: {
+          getHref: (courseId: string) => `/workspace/courses/${courseId}/edit`,
+        },
         assignCases: {
           getHref: (courseId: string) => `/workspace/courses/${courseId}/assign-cases`,
         },

@@ -42,7 +42,7 @@ export default async function CoursePage({ params }: CoursePageProps) {
             <p className="text-xs text-gray-500">Manage assigned for cases this course.</p>
           </div>
           <div className="flex items-center gap-2">
-            <Link href={routes.workspace.courses.id.getHref(courseId)}>
+            <Link href={routes.workspace.courses.id.edit.getHref(courseId)}>
               <Button>Edit Course</Button>
             </Link>
           </div>
