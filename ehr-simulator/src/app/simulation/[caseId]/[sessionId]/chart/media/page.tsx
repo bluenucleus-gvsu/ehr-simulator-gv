@@ -1,25 +1,15 @@
-import { getMedia } from "@/actions/simulation";
 import MediaView from "./components/mediaView";
 
-interface PageProps {
+interface MediaPageProps {
   params: Promise<{
     caseId: string;
     sessionId: string;
   }>;
 }
 
-const media = async ({ params }: PageProps) => {
-    const { caseId } = await params;
-    const images = await getMedia(caseId)
-
-
-    return(
-        <MediaView
-        isError = {false}
-        isLoading={false}
-        images={images.data || []}
-        />
-    )
+const MediaPage = async ({ params }: MediaPageProps) => {
+  const { caseId, sessionId } = await params;
+  return <MediaView caseId={caseId} sessionId={sessionId} />;
 }
 
-export default media;
+export default MediaPage;

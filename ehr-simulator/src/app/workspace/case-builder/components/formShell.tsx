@@ -19,6 +19,7 @@ interface FormShellProps {
   backButtonText: string;
   continueButtonTooltip?: string;
   backButtonTooltip?: string;
+  actionsDisabled?: boolean;
 }
 
 export function FormShell({
@@ -32,6 +33,7 @@ export function FormShell({
   continueButtonText,
   continueButtonTooltip,
   backButtonTooltip,
+  actionsDisabled,
 }: FormShellProps) {
   const pathname = usePathname();
   const currentIndex = CASE_BUILDER_STEPS.findIndex((s) => s.path === pathname);
@@ -49,11 +51,17 @@ export function FormShell({
               <p className="text-xs text-slate-500 pl-8 line-clamp-2">{stepDescription}</p>
             </div>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <BackButton tooltip={backButtonTooltip} onClick={goBack} buttonText={backButtonText} />
+              <BackButton
+                tooltip={backButtonTooltip}
+                onClick={goBack}
+                buttonText={backButtonText}
+                disabled={actionsDisabled}
+              />
               <ContinueButton
                 tooltip={continueButtonTooltip}
                 onClick={onSubmit}
                 buttonText={continueButtonText}
+                disabled={actionsDisabled}
               />
             </div>
           </div>

@@ -132,6 +132,26 @@ describe("releaseSessionItems", () => {
     expect(response.message).toBe("Some items do not belong to this session's case.");
   });
 
+  it("rejects media items belonging to a different case", async () => {
+    const sessions = createBuilderMock({ data: { case_id: CASE_ID }, error: null });
+    const images = createBuilderMock({
+      data: [{ id: "22222222-2222-4222-8222-222222222222", case_id: "99999999-9999-4999-8999-999999999999" }],
+      error: null,
+    });
+    const supabase = createSupabaseMock({
+      case_sessions: () => sessions,
+      case_images: () => images,
+    });
+    mockStaff(supabase);
+
+    const response = await releaseSessionItems(SESSION_ID, [
+      { type: "media", id: "22222222-2222-4222-8222-222222222222" },
+    ]);
+
+    expect(response.success).toBe(false);
+    expect(response.message).toBe("Some items do not belong to this session's case.");
+  });
+
   it("upserts one release row per item with staff identity and the composite conflict target", async () => {
     const sessions = createBuilderMock({ data: { case_id: CASE_ID }, error: null });
     const labItems = createBuilderMock({
@@ -292,7 +312,7 @@ describe("getReleasePanelData", () => {
     return client;
   };
 
-  it("returns pending staged items minus already-released ones, with typed released entries", async () => {
+  it("returns pending staged items grouped by phase and type, with typed released entries", async () => {
     const sessions = createBuilderMock({ data: { case_id: CASE_ID }, error: null });
     const noteItems = createBuilderMock({
       data: [
@@ -314,15 +334,70 @@ describe("getReleasePanelData", () => {
 
     expect(response.success).toBe(true);
     const panel = response.data!;
-    expect(panel.pending).toEqual([
-      { type: "clinical_document", id: pendingNoteId, phase: 3, label: "Rapid response note" },
+    expect(panel.phases).toEqual([
+      {
+        phase: 3,
+        typeGroups: [{
+          type: "clinical_document",
+          typeLabel: "Note",
+          items: [{
+            type: "clinical_document",
+            id: pendingNoteId,
+            displayName: "Rapid response note",
+          }],
+        }],
+      },
     ]);
     expect(panel.released).toEqual([
       {
         type: "clinical_document",
         id: releasedNoteId,
+        displayName: "Cardiology consult",
         releasedAt: "2026-01-01T10:05:00Z",
-        label: "Cardiology consult",
+      },
+    ]);
+  });
+
+  it("names media items by title, falling back to typed names when untitled", async () => {
+    const releasedImageId = "88888888-8888-4888-8888-888888888888";
+    const pendingImageId = "99999999-9999-4999-8999-999999999999";
+    const sessions = createBuilderMock({ data: { case_id: CASE_ID }, error: null });
+    const mediaRows = [
+      createBuilderMock({ data: [{ id: releasedImageId, title: "Chest X-ray" }], error: null }),
+      createBuilderMock({ data: [{ id: pendingImageId, phase: 3 }], error: null }),
+    ];
+    const supabase = createSupabaseMock({
+      case_sessions: () => sessions,
+      case_images: () => mediaRows.shift()!,
+    });
+    mockStaff(supabase);
+    stubSessionReleases({
+      case_media_releases: [{ item_id: releasedImageId, released_at: "2026-01-01T10:05:00Z" }],
+    });
+
+    const response = await getReleasePanelData(SESSION_ID);
+
+    expect(response.success).toBe(true);
+    expect(response.data?.phases).toEqual([
+      {
+        phase: 3,
+        typeGroups: [{
+          type: "media",
+          typeLabel: "Media item",
+          items: [{
+            type: "media",
+            id: pendingImageId,
+            displayName: "Media item 1",
+          }],
+        }],
+      },
+    ]);
+    expect(response.data?.released).toEqual([
+      {
+        type: "media",
+        id: releasedImageId,
+        displayName: "Chest X-ray",
+        releasedAt: "2026-01-01T10:05:00Z",
       },
     ]);
   });
@@ -346,11 +421,12 @@ describe("getReleasePanelData", () => {
     const response = await getReleasePanelData(SESSION_ID);
 
     expect(response.success).toBe(true);
-    const pending = response.data!.pending;
-    expect(pending.find((item) => item.type === "order" && item.id === "66666666-6666-4666-8666-666666666666"))
-      .toMatchObject({ label: null, phase: 2 });
-    expect(pending.find((item) => item.type === "order" && item.id === "77777777-7777-4777-8777-777777777777"))
-      .toMatchObject({ label: "Nursing orders", phase: 1 });
+    const phase2 = response.data!.phases.find((group) => group.phase === 2);
+    const phase1 = response.data!.phases.find((group) => group.phase === 1);
+    expect(phase2?.typeGroups[0].items)
+      .toContainEqual({ type: "order", id: "66666666-6666-4666-8666-666666666666", displayName: "Clinical order 1" });
+    expect(phase1?.typeGroups[0].items)
+      .toContainEqual({ type: "order", id: "77777777-7777-4777-8777-777777777777", displayName: "Nursing orders" });
   });
 
   it("queries pending items by the session's case with phase > 1", async () => {

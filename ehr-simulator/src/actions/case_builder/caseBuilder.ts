@@ -8,7 +8,6 @@ import { updateOrders } from "@/actions/case_builder/updateOrders";
 import { updateLabs, type LabSavePayload } from "@/actions/case_builder/updateLabs";
 import { updateDocumentationResults } from "@/actions/case_builder/updateDocumentationResults";
 import { updateMedications } from "@/actions/case_builder/updateMedications";
-import { updateMedia } from "@/actions/case_builder/updateMedia"
 import { updateCaseIntakeOutput } from "@/actions/case_builder/updateCaseIntakeOutput";
 
 import { MedAdministrationInstance, MedicationOrder } from "@/app/simulation/[caseId]/[sessionId]/chart/mar/components/marData";
@@ -16,7 +15,6 @@ import type { IntakeOutputFormData } from "@/utils/form";
 import type {
   DemographicFormData,
   HistoryFormData,
-  MediaImageData,
 } from "@/utils/form";
 import type { ClinicalNote } from "@/app/simulation/[caseId]/[sessionId]/chart/notes/components/notesData";
 import type { OrderFormRow } from "@/lib/orders";
@@ -36,7 +34,6 @@ type SaveCaseArgs =
   | { section: typeof CaseSection.DOCUMENTATION; payload: TableSavePayload<FlexSheetData>; caseId?: string | null }
   | { section: typeof CaseSection.INTAKE_OUTPUT; payload: IntakeOutputFormData[]; caseId?: string | null }
   | { section: typeof CaseSection.MEDICATION_ORDERS; payload: { orders: MedicationOrder[]; administrations: MedAdministrationInstance[] }; caseId?: string | null }
-  | { section: typeof CaseSection.MEDIA; payload: MediaImageData[]; caseId?: string | null }
 
 type TableSavePayload<T> = {
   data: T[];
@@ -71,7 +68,5 @@ export async function saveCaseData({ payload, section, caseId }: SaveCaseArgs) {
       return await updateCaseIntakeOutput(supabase, payload, caseId);
     case CaseSection.MEDICATION_ORDERS:
       return await updateMedications(supabase, payload, caseId);
-    case CaseSection.MEDIA:
-      return await updateMedia(supabase, payload, caseId);
   }
 }

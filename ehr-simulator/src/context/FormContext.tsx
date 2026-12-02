@@ -1,7 +1,8 @@
 'use client';
 
 import { createContext, useCallback, useContext, useState } from 'react';
-import { CompleteFormType, defaultIoData, createDefaultLabColumn, DemographicFormData, FormBlob, HistoryFormData, IntakeOutputFormData, LabTableFormData, MedOrderFormData, MediaImageData, TableFormData } from '@/utils/form';
+
+import { CompleteFormType, defaultIoData, createDefaultLabColumn, DemographicFormData, FormBlob, HistoryFormData, IntakeOutputFormData, LabTableFormData, MedOrderFormData, MediaItem, TableFormData } from '@/utils/form';
 import { ClinicalNote } from '@/app/simulation/[caseId]/[sessionId]/chart/notes/components/notesData';
 import { defaultOrders } from '@/lib/caseBuilder/defaultOrders';
 import { OrderFormRow } from '@/lib/orders';
@@ -23,7 +24,7 @@ interface FormContextType {
   ioData: IntakeOutputFormData[];
   medOrderData: MedOrderFormData;
   medAdministrationData: MedAdministrationInstance[];
-  mediaData: MediaImageData[];
+  mediaData: MediaItem[];
   caseId?: string;
   setCaseId: (id: string) => void;
   onDataChange: (key: CaseSection, data: CompleteFormType) => void;
@@ -101,7 +102,7 @@ export function FormContextProvider({ children }: { children: React.ReactNode })
   const [ioData, setIoData] = useState<IntakeOutputFormData[]>(defaultIoData);
   const [medOrderData, setMedOrderData] = useState<MedOrderFormData>({ createdOrders: [], selectedMeds: [] });
   const [medAdministrationData, setMedAdministrationData] = useState<MedAdministrationInstance[]>([])
-  const [mediaData, setMediaData] = useState<MediaImageData[]>([]);
+  const [mediaData, setMediaData] = useState<MediaItem[]>([]);
 
   const onDataChange = useCallback((key: CaseSection, value: CompleteFormType) => {
     switch (key) {
@@ -136,7 +137,7 @@ export function FormContextProvider({ children }: { children: React.ReactNode })
         setMedAdministrationData(value as MedAdministrationInstance[]);
         break;
       case CaseSection.MEDIA:
-        setMediaData(value as MediaImageData[]);
+        setMediaData(value as MediaItem[]);
         break;
     }
   }, []);
