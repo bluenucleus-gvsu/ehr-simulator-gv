@@ -78,9 +78,16 @@ export interface MedOrderFormData {
   selectedMeds: AllMedicationTypes[];
 }
 
-export interface MediaImageData {
+export interface MediaItem {
   id: string;
   previewUrl: string;
+  title: string;
+  description: string;
+  timeOffset: number | null;
+  department: string;
+  provider: string;
+  phase: number;
+  isInPresim: boolean;
   file?: File;
   storagePath?: string;
 }
@@ -96,21 +103,43 @@ export interface FormBlob {
   intakeOutput: IntakeOutputFormData[];
   medOrders: MedOrderFormData;
   medAdministrationInstances: MedAdministrationInstance[];
-  media: MediaImageData[];
+  media: MediaItem[];
 }
 
-export type CompleteFormType = DemographicFormData | HistoryFormData | ClinicalNote[] | OrderFormRow[] | TableFormData<FlexSheetData> | LabTableFormData | IntakeOutputFormData[] | FlexSheetSection[] | MedOrderFormData | MedAdministrationInstance[] | MediaImageData[]
+
+export type CompleteFormType = DemographicFormData | HistoryFormData | ClinicalNote[] | OrderFormRow[] | TableFormData<FlexSheetData> | LabTableFormData | IntakeOutputFormData[] | FlexSheetSection[] | MedOrderFormData | MedAdministrationInstance[] | MediaItem[]
 
 export const formatTimeOffset = (minuteOffset: number) => {
-  const minutesInDay = 1440;
-  const minutesInHour = 60;
-
-  const days = Math.ceil(minuteOffset / minutesInDay);
-  const remainingMinutesAfterDays = minuteOffset % minutesInDay;
-  const hours = Math.ceil(remainingMinutesAfterDays / minutesInHour);
-  const minutes = remainingMinutesAfterDays % minutesInHour;
+  const sign = minuteOffset < 0 ? -1 : 1;
+  const absoluteMinutes = Math.abs(minuteOffset);
+  const days = Math.floor(absoluteMinutes / 1440) * sign;
+  const hours = Math.floor((absoluteMinutes % 1440) / 60) * sign;
+  const minutes = (absoluteMinutes % 60) * sign;
 
   return { days, hours, minutes };
+}
+
+export type TimeOffsetParts = {
+  days: number | '';
+  hours: number | '';
+  minutes: number | '';
+}
+
+export function timeOffsetPartsFromMinutes(minuteOffset: number | null): TimeOffsetParts {
+  if (minuteOffset === null) {
+    return { days: '', hours: '', minutes: '' };
+  }
+  return formatTimeOffset(Math.abs(minuteOffset));
+}
+
+export function timeOffsetMinutesFromParts(
+  parts: TimeOffsetParts,
+  direction: 'before' | 'after',
+): number {
+  const minutes = (Number(parts.days) || 0) * 1440
+    + (Number(parts.hours) || 0) * 60
+    + (Number(parts.minutes) || 0);
+  return direction === 'before' ? -minutes : minutes;
 }
 
 export function createDefaultLabColumn(phase = 1): LabColumn {
@@ -181,6 +210,7 @@ export const specialties = [
   "Hematology",
   "Infectious Disease",
   "Internal Medicine",
+  "Microbiology",
   "Neurology",
   "Nursing",
   "Obstetrics",

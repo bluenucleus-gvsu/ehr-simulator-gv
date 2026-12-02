@@ -51,14 +51,14 @@ isOneToOne: false
                   ]
                 },"case_images": {
                   Row: {
-                    "case_id": string | null,"created_at": string | null,"file_path": string | null,"id": string,"preview_url": string
+                    "case_id": string,"created_at": string | null,"department": string | null,"description": string | null,"file_path": string | null,"id": string,"is_in_presim": boolean,"phase": number,"preview_url": string,"provider": string | null,"time_offset": number | null,"title": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "case_id"?: string | null,"created_at"?: string | null,"file_path"?: string | null,"id"?: string,"preview_url": string
+                    "case_id": string,"created_at"?: string | null,"department"?: string | null,"description"?: string | null,"file_path"?: string | null,"id"?: string,"is_in_presim"?: boolean,"phase"?: number,"preview_url": string,"provider"?: string | null,"time_offset"?: number | null,"title"?: string | null
                   }
                   Update: {
-                    "case_id"?: string | null,"created_at"?: string | null,"file_path"?: string | null,"id"?: string,"preview_url"?: string
+                    "case_id"?: string,"created_at"?: string | null,"department"?: string | null,"description"?: string | null,"file_path"?: string | null,"id"?: string,"is_in_presim"?: boolean,"phase"?: number,"preview_url"?: string,"provider"?: string | null,"time_offset"?: number | null,"title"?: string | null
                   }
                   Relationships: [
                     {
@@ -66,6 +66,32 @@ isOneToOne: false
       columns: ["case_id"]
 isOneToOne: false
       referencedRelation: "cases"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"case_media_releases": {
+                  Row: {
+                    "id": string,"item_id": string,"released_at": string,"released_by": string | null,"session_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"item_id": string,"released_at"?: string,"released_by"?: string | null,"session_id": string
+                  }
+                  Update: {
+                    "id"?: string,"item_id"?: string,"released_at"?: string,"released_by"?: string | null,"session_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "case_media_releases_item_id_fkey"
+      columns: ["item_id"]
+isOneToOne: false
+      referencedRelation: "case_images"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "case_media_releases_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: false
+      referencedRelation: "case_sessions"
       referencedColumns: ["id"]
     }
                   ]
@@ -870,9 +896,6 @@ isOneToOne: false
                            },
 "case_builder_replace_labs":
 { Args: { "p_case_id": string,"p_lab_rows": Json }; Returns: undefined
-                           },
-"case_builder_replace_media":
-{ Args: { "p_case_id": string,"p_rows": Json }; Returns: undefined
                            },
 "case_builder_replace_medications":
 { Args: { "p_administrations": Json,"p_case_id": string,"p_orders": Json }; Returns: undefined

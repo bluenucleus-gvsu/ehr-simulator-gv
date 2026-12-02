@@ -8,13 +8,14 @@ interface SubmitButtonProps {
   buttonText: string;
   onClick: () => void | Promise<void>;
   tooltip?: string;
+  disabled?: boolean;
 }
 
-const ContinueButton = ({ buttonText, onClick, tooltip }: SubmitButtonProps) => {
+const ContinueButton = ({ buttonText, onClick, tooltip, disabled }: SubmitButtonProps) => {
   const [isSaving, setIsSaving] = useState(false);
 
   const handleClick = async () => {
-    if (isSaving) return;
+    if (isSaving || disabled) return;
     setIsSaving(true);
     try {
       await onClick();
@@ -32,7 +33,7 @@ const ContinueButton = ({ buttonText, onClick, tooltip }: SubmitButtonProps) => 
         className="w-full cursor-pointer"
         variant={"default"}
         onClick={() => void handleClick()}
-        disabled={isSaving}
+        disabled={isSaving || disabled}
         title={tooltip}
       >
         {isSaving ? "Saving…" : buttonText}

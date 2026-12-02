@@ -38,7 +38,21 @@ export const RELEASABLE_ITEMS = {
     itemTable: "medication_orders",
     labelColumn: "label",
   },
+  media: {
+    bundleKey: "caseImages",
+    releaseTable: "case_media_releases",
+    itemTable: "case_images",
+    labelColumn: "title",
+  },
 } as const;
+
+export const RELEASABLE_ITEM_LABELS: Record<ReleasableItemType, string> = {
+  lab_result: "Lab panel",
+  clinical_document: "Note",
+  order: "Clinical order",
+  medication_order: "Med order",
+  media: "Media item",
+};
 
 export const PREVIEW_SESSION_ID = "preview";
 
