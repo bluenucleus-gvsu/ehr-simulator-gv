@@ -29,7 +29,7 @@ export function MediaDialog({ media, previewPhase, time }: Readonly<MediaDialogP
         <button
           type="button"
           data-testid={`media-trigger-${media.id}`}
-          className="flex w-full items-center justify-between gap-3 rounded-xl border border-gray-200 bg-white p-4 text-left shadow-sm transition-all hover:shadow-md"
+          className="flex w-full items-center justify-between gap-3 cursor-pointer rounded-xl border border-gray-200 bg-white p-4 text-left shadow-sm transition-all hover:shadow-md"
         >
           <div className="flex min-w-0 items-center gap-3">
             <div className="grid shrink-0 place-items-center size-10 rounded-lg bg-sky-600/10 text-sky-700">

@@ -43,6 +43,7 @@ function demographicsFromCaseRow(caseRow: CaseBundleRow): DemographicFormData {
     dosingWeight: text(caseRow, "weight_kg"),
     employment: text(caseRow, "employment"),
     firstName: text(caseRow, "first_name"),
+    name: text(caseRow, "name"),
     heightFeet: text(caseRow, "height_ft"),
     heightInches: text(caseRow, "height_in"),
     insurance: text(caseRow, "insurance"),

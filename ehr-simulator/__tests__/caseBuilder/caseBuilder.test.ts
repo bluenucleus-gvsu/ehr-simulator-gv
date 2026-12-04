@@ -72,6 +72,7 @@ describe("case minimum requirements", () => {
 describe("case-builder runtime validation", () => {
   it("accepts complete demographics", () => {
     expect(() => assertValidSaveRequest(CaseSection.DEMOGRAPHICS, {
+      name: "Case Jane Doe 2",
       firstName: "Avery",
       lastName: "Jones",
       summary: "Post-operative patient",
