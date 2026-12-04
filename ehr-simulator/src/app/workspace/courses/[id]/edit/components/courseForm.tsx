@@ -560,7 +560,6 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
                 </Badge>
               </CardTitle>
               <div className="flex items-center gap-2 flex-wrap">
-                <SearchInstructionDialog />
                 <Button
                   type="button"
                   size="sm"
@@ -613,6 +612,7 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
                     </Button>
                   }
                 />
+                <SearchInstructionDialog />
               </div>
             </CardHeader>
           </Card>

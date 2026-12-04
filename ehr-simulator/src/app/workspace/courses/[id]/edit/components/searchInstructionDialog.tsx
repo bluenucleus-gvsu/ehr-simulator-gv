@@ -23,7 +23,7 @@ export default function SearchInstructionDialog() {
           Search Instructions
         </Button>
       </DialogTrigger>
-      <DialogContent className="h-full sm:max-w-xl overflow-y-auto">
+      <DialogContent className="h-[80vh] sm:max-w-xl overflow-y-auto">
         <DialogHeader className="text-left">
           <DialogTitle className="text-xl">Search and assign students</DialogTitle>
           <DialogDescription>

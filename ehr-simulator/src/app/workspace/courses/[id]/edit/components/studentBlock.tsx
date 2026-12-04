@@ -13,7 +13,7 @@ export const StudentBlock = ({
   return (
     <div
       className={cn(
-        `flex w-full items-center gap-2 p-2 bg-white rounded border border-slate-200 hover:bg-slate-100 cursor-move transition-all select-none`,
+        `flex w-full items-center gap-2 p-2 bg-white rounded border border-slate-200 transition-all select-none`,
       )}
     >
       <User className="size-4 text-slate-400 shrink-0" />
