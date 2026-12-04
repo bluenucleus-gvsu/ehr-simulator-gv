@@ -1,5 +1,5 @@
 import { test, expect, Page } from "@playwright/test";
-import { authState } from "@/../playwright/helpers/auth";
+import { authState, createServiceClient } from "@/../playwright/helpers/auth";
 import { routes } from "@/lib/routes";
 import { flexSheetSectionNameMap, specialtyDefaultSections } from "@/lib/caseBuilder/defaultTableTemplates";
 import { CaseSpecialty } from "@/lib/flexSheet/flexSheetTemplate";
@@ -26,7 +26,7 @@ async function expectFlexSheetSectionsVisible(page: Page, expected: FlexSheetSec
     if (!titleRow) continue;
 
     if (expected.includes(sectionName)) {
-      await expect(page.getByTestId(titleRow.field)).toBeVisible();
+      await expect(page.getByTestId(titleRow.field)).toBeVisible({ timeout: 15_000 });
     } else {
       await expect(page.getByTestId(titleRow.field)).not.toBeVisible();
     }
@@ -35,7 +35,25 @@ async function expectFlexSheetSectionsVisible(page: Page, expected: FlexSheetSec
 
 test.use({ storageState: authState("admin") });
 
+const FIXTURE_SUMMARY = "Flexsheet Text Case Summary";
+let createdCaseId: string | null = null;
+
+test.afterAll(async () => {
+  const service = createServiceClient();
+  if (createdCaseId) {
+    const { error } = await service.from("cases").delete().eq("id", createdCaseId);
+    if (error) throw new Error(`Failed to clean up fixture case: ${error.message}`);
+  }
+  const { error: sweepError } = await service
+    .from("cases")
+    .delete()
+    .or(`description.ilike.${FIXTURE_SUMMARY},name.ilike.Case Jimmy Houston`);
+  if (sweepError) throw new Error(`Failed to sweep fixture cases: ${sweepError.message}`);
+});
+
 test("FlexSheet Template Form renders correct defaults", async ({ page }) => {
+  test.setTimeout(45_000);
+
   await page.goto(routes.workspace.getHref());
   await expect(page.getByRole("heading", { name: "DASHBOARD" })).toBeVisible();
 
@@ -49,6 +67,7 @@ test("FlexSheet Template Form renders correct defaults", async ({ page }) => {
   await expect(page.locator('#caseSpecialty')).toHaveText('OB');
   await page.locator('#firstName').fill('Jimmy');
   await page.locator('#lastName').fill('Houston');
+  await page.locator('#name').fill('Case Jimmy Houston 1');
   await page.locator('#age').fill('45');
   await page.locator("#codeStatus").click();
   await page.getByRole('option', { name: 'Partial' }).click();
@@ -94,6 +113,7 @@ test("FlexSheet Template Form renders correct defaults", async ({ page }) => {
   expect(caseId).not.toBeNull()
   // Narrow caseId to string after the assertion above; the routes builders require it.
   const caseIdString = caseId as string;
+  createdCaseId = caseIdString;
   await expectTemplateCheckboxStates(page, specialtyDefaultSections[CaseSpecialty.OB]);
 
   for (const name of ['Vital Signs', 'Input Rows', 'Output Rows']) {

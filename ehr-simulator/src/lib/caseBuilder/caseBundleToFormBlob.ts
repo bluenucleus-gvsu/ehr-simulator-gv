@@ -43,6 +43,7 @@ function demographicsFromCaseRow(caseRow: CaseBundleRow): DemographicFormData {
     dosingWeight: text(caseRow, "weight_kg"),
     employment: text(caseRow, "employment"),
     firstName: text(caseRow, "first_name"),
+    name: text(caseRow, "name"),
     heightFeet: text(caseRow, "height_ft"),
     heightInches: text(caseRow, "height_in"),
     insurance: text(caseRow, "insurance"),
@@ -149,6 +150,13 @@ export function caseBundleToFormBlob(bundle: CaseBundle): FormBlob {
     media: (bundle.caseImages ?? []).map((image) => ({
       id: text(image, "id"),
       previewUrl: text(image, "preview_url"),
+      title: text(image, "title") || "Untitled media",
+      description: text(image, "description"),
+      timeOffset: image.time_offset == null ? null : Number(image.time_offset),
+      department: text(image, "department"),
+      provider: text(image, "provider"),
+      phase: Math.max(1, Number(image.phase ?? 1)),
+      isInPresim: Boolean(image.is_in_presim ?? true),
       storagePath: text(image, "file_path") || undefined,
     })),
   };

@@ -68,6 +68,7 @@ export default function FormReview() {
           <Card>
             <CardHeader className="border-b text-lg font-semibold">Patient and scenario</CardHeader>
             <CardContent className="grid gap-3 pt-4 sm:grid-cols-2 lg:grid-cols-3">
+              <p><strong>Case identifier:</strong> {demographicData.name || "None"}</p>
               <p><strong>Name:</strong> {demographicData.firstName} {demographicData.lastName}</p>
               <p><strong>Age / DOB:</strong> {demographicData.age || "None"}</p>
               <p><strong>Diagnosis:</strong> {demographicData.admittingDiagnosis || "None"}</p>
@@ -195,7 +196,26 @@ export default function FormReview() {
             <CardContent className="pt-4">
               {mediaData.length === 0 ? <p className="text-slate-500">No media.</p> : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {mediaData.map((image) => <img key={image.id} src={image.previewUrl} alt="Case media" className="aspect-square w-full rounded-lg border object-contain" />)}
+                  {mediaData.map((image) => (
+                    <div key={image.id}>
+                      <img src={image.previewUrl} alt="Case media" className="aspect-square w-full rounded-lg border object-contain" />
+                      <p className="mt-1 text-sm font-medium">{image.title || "Untitled media"}</p>
+                      <p className="text-xs text-slate-500">
+                        {image.department ? `${image.department} · ` : ""}
+                        {image.timeOffset == null
+                          ? "Release live"
+                          : image.timeOffset === 0
+                            ? "at sim start"
+                            : `${image.timeOffset} min`}
+                      </p>
+                      {image.description && (
+                        <p className="mt-1 text-xs text-slate-600">{image.description}</p>
+                      )}
+                      <p className="mt-1 text-xs text-slate-500">
+                        Phase {image.phase}{image.isInPresim ? " · Pre-Sim" : ""}
+                      </p>
+                    </div>
+                  ))}
                 </div>
               )}
             </CardContent>

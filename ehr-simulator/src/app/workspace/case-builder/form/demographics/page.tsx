@@ -63,6 +63,7 @@ export default function DemographicsForm() {
     if (!hasText(demographicsData.summary)) newMissingFields.add('summary');
     if (!hasText(demographicsData.firstName)) newMissingFields.add('firstName');
     if (!hasText(demographicsData.lastName)) newMissingFields.add('lastName');
+    if (!hasText(demographicsData.name)) newMissingFields.add('name');
     if (!hasText(demographicsData.age)) newMissingFields.add('age');
     if (!hasText(demographicsData.codeStatus)) newMissingFields.add('codeStatus');
     if (!hasText(demographicsData.heightInches)) newMissingFields.add('heightInches');
@@ -270,6 +271,22 @@ export default function DemographicsForm() {
                           clearMissingField("lastName", e.target.value);
                         }}
                         value={demographicsData.lastName}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <div className="flex gap-2">
+                        <Label htmlFor="name">Case Identifier</Label>
+                        {missingFields.has('name') && <p className="text-red-600 text-sm">(Required)</p>}
+                      </div>
+                      <Input
+                        id="name"
+                        name="name"
+                        placeholder="Case Jane Doe 2"
+                        onChange={(e) => {
+                          setDemographicsData({ ...demographicsData, ["name"]: e.target.value })
+                          clearMissingField("name", e.target.value);
+                        }}
+                        value={demographicsData.name}
                       />
                     </div>
                   </div>

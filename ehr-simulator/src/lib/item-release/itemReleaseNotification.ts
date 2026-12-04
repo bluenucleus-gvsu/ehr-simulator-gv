@@ -6,7 +6,7 @@ import {
   type ReleasedItemsMap,
 } from "@/lib/item-release/itemRelease";
 
-export type ReleaseUpdateSectionKey = "labs" | "notes" | "orders" | "mar";
+export type ReleaseUpdateSectionKey = "labs" | "notes" | "orders" | "mar" | "media";
 
 export interface ReleaseUpdateSection {
   key: ReleaseUpdateSectionKey;
@@ -28,6 +28,7 @@ const SECTION_BY_TYPE: Record<
   clinical_document: { sectionKey: "notes", sectionLabel: "Notes", typeLabel: "Note" },
   order: { sectionKey: "orders", sectionLabel: "Orders", typeLabel: "Clinical order" },
   medication_order: { sectionKey: "mar", sectionLabel: "MAR", typeLabel: "Med order" },
+  media: { sectionKey: "media", sectionLabel: "Media", typeLabel: "Media item" },
 };
 
 function pluralize(count: number, singular: string, plural = `${singular}s`) {
@@ -42,7 +43,7 @@ function labelOf(
   type: ReleasableItemType,
   row: Record<string, unknown> | { title?: string | null },
 ): string | null {
-  if (type === "order") return asString((row as { title?: unknown }).title);
+  if (type === "order" || type === "media") return asString((row as { title?: unknown }).title);
   return asString((row as Record<string, unknown>).label);
 }
 
@@ -77,6 +78,9 @@ function resolveItemLabels(
       }
       break;
     }
+    case "media":
+      rows.push(...(caseBundle?.caseImages ?? []));
+      break;
   }
 
   const labelById = new Map(rows.map((row) => [String(row.id), labelOf(type, row)]));
