@@ -165,7 +165,7 @@ VALUES
     1
   ),
   (
-    '5a6b7c8d-9e0f-1a2b-3c4d-5e6f7a8b9c0d', 
+    '5a6b7c8d-9e0f-1a2b-9c4d-5e6f7a8b9c0d', 
     'Sarah Jenkins', 
     'Patient brought in by EMS with altered mental status and a fruity odor to her breath. Blood glucose on arrival is 450 mg/dL. Simulation focus on fluid resuscitation and insulin drip protocols.', 
     'Sarah', 
@@ -352,7 +352,7 @@ VALUES
   ),
   (
     'e5f6a7b8-c9d0-4e5f-9b1a-4c5d6e7f8a9d', 
-    (SELECT id FROM medications WHERE generic_name = 'metoprolol tartate' AND route = 'IV' AND strength = 10 AND strength_unit = 'mg' LIMIT 1),
+    (SELECT id FROM medications WHERE generic_name = 'metoprolol tartrate' AND route = 'IV' AND strength = 10 AND strength_unit = 'mg' LIMIT 1),
     10, 
     'ONCE', 
     'NOW', 
@@ -401,7 +401,7 @@ VALUES
 
   (
     'e5f6a7b8-c9d0-4e5f-9b1a-4c5d6e7f8a9d', 
-    (SELECT id FROM medications WHERE generic_name = 'cefazolin' LIMIT 1), 
+    (SELECT id FROM medications WHERE generic_name = 'ceFAZolin' LIMIT 1), 
     1000, 
     'Q8H', 
     'Routine', 
@@ -437,7 +437,7 @@ VALUES
   ),
   (
   'e5f6a7b8-c9d0-4e5f-9b1a-4c5d6e7f8a9d', 
-    (SELECT id FROM medications WHERE generic_name = 'cefazolin' AND route = 'IV' AND strength = 1000 AND strength_unit = 'mg' LIMIT 1), 
+    (SELECT id FROM medications WHERE generic_name = 'ceFAZolin' AND route = 'IV' AND strength = 1000 AND strength_unit = 'mg' LIMIT 1), 
     1000, 
     'Q2H', 
     'Routine', 
@@ -449,7 +449,7 @@ VALUES
   ),
   (
   'e5f6a7b8-c9d0-4e5f-9b1a-4c5d6e7f8a9d', 
-    (SELECT id FROM medications WHERE generic_name = 'ceftriaxone' AND route = 'IV' LIMIT 1), 
+    (SELECT id FROM medications WHERE generic_name = 'cefTRIAXone' AND route = 'IV' LIMIT 1), 
     1, 
     'Q2H', 
     'Routine', 
@@ -497,7 +497,7 @@ VALUES
   ),
   (
   'e5f6a7b8-c9d0-4e5f-9b1a-4c5d6e7f8a9d', 
-    (SELECT id FROM medications WHERE generic_name = 'methylprednisolone' LIMIT 1), 
+    (SELECT id FROM medications WHERE generic_name = 'methylPREDNISolone' LIMIT 1), 
     500, 
     'Q2H', 
     'Routine', 
@@ -578,7 +578,7 @@ VALUES
   ),
   (
     'e5f6a7b8-c9d0-4e5f-9b1a-4c5d6e7f8a9d',
-    (SELECT id FROM medications WHERE generic_name = 'ceftriaxone' AND route = 'IV' LIMIT 1),
+    (SELECT id FROM medications WHERE generic_name = 'cefTRIAXone' AND route = 'IV' LIMIT 1),
     1,
     'Q12H',
     'Routine',

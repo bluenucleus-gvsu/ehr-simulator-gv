@@ -18,7 +18,7 @@ export const MedCardTitle = (medication: AllMedicationTypes, order: MedicationOr
     doseStr = null;
   }
 
-  const diluentStr = (medication.route === 'IV' && medication.diluent)
+  const diluentStr = (medication.route === 'IV' || medication.route === 'Epidural') && medication.diluent
     ? `in ${medication.diluent} ${medication.totalVolume}mL`
     : null;
 
