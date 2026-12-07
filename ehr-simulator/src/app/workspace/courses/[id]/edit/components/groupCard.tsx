@@ -1,6 +1,6 @@
 "use client"
-import { useState } from "react"
-import { Pencil, Check, User, ArrowUpDown, Trash2 } from "lucide-react"
+import { useMemo, useState } from "react"
+import { Pencil, Check, User, ArrowUpDown, Trash2, UserMinus } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -9,20 +9,17 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { Student, GroupDraft } from "./courseForm"
+import { GroupDraft, Student } from "./courseForm"
 import StudentBlock from "./studentBlock"
 import UnassignDialog from "./unassignDialog"
 
 interface GroupCardProps {
   group: GroupDraft
   sectionKey: string
-  draggedStudent: { student: Student; fromGroupKey: string; fromSectionKey: string } | null
-  dragOverGroup: string | null
-  onDragStart: (e: React.DragEvent, student: Student, fromGroupKey: string, fromSectionKey: string) => void
-  onDragEnd: () => void
-  onDragOver: (e: React.DragEvent, sectionKey: string, groupKey: string) => void
-  onDragLeave: (e: React.DragEvent) => void
-  onDrop: (e: React.DragEvent, toGroupKey: string, toSectionKey: string) => void
+  isFirstGroup: boolean
+  availableStudents: Student[]
+  onAssignStudent: (sectionId: string, groupName: string, student: Student) => void
+  onUnassignStudent: (sectionId: string, groupName: string, student: Student) => void
   onRenameGroup: (sectionKey: string, groupKey: string, newName: string) => void
   onDeleteGroup: (sectionKey: string, groupKey: string) => void
   /** Other sections this group can be moved to */
@@ -34,13 +31,10 @@ interface GroupCardProps {
 export const GroupCard = ({
   group,
   sectionKey,
-  draggedStudent,
-  dragOverGroup,
-  onDragStart,
-  onDragEnd,
-  onDragOver,
-  onDragLeave,
-  onDrop,
+  isFirstGroup,
+  availableStudents,
+  onAssignStudent,
+  onUnassignStudent,
   onRenameGroup,
   onDeleteGroup,
   availableSections = [],
@@ -49,15 +43,19 @@ export const GroupCard = ({
   const [editing, setEditing] = useState(false)
   const [editValue, setEditValue] = useState("")
   const [movePopoverOpen, setMovePopoverOpen] = useState(false)
+  const [studentSearch, setStudentSearch] = useState("")
+  const matchingStudents = useMemo(() => {
+    const query = studentSearch.trim().toLocaleLowerCase()
+    if (!query) return []
+    return availableStudents
+      .filter(student =>
+        `${student.full_name ?? ""} ${student.email ?? ""}`.toLocaleLowerCase().includes(query)
+      )
+      .slice(0, 8)
+  }, [availableStudents, studentSearch])
 
   const groupKey = group.key
   const students = group.members
-
-  const dropKey = `${sectionKey}::${groupKey}`
-  const isOver =
-    dragOverGroup === dropKey &&
-    !(draggedStudent?.fromSectionKey === sectionKey &&
-      draggedStudent?.fromGroupKey === groupKey)
 
   const handleStartEdit = () => {
     setEditing(true)
@@ -81,16 +79,33 @@ export const GroupCard = ({
     setMovePopoverOpen(false)
   }
 
+  const handleAssignStudent = (student: Student) => {
+    onAssignStudent(sectionKey, group.name, student)
+    setStudentSearch("")
+  }
+
+  const handleStudentSearchKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    const searchFields = Array.from(document.querySelectorAll<HTMLInputElement>("[data-group-student-search]"))
+    
+    if (event.key === "Enter" && matchingStudents[0]) {
+      event.preventDefault()
+      handleAssignStudent(matchingStudents[0])
+      return
+    }
+
+    if (event.key === "Tab") {
+      const currentIndex = searchFields.indexOf(event.currentTarget)
+      const nextIndex = currentIndex + (event.shiftKey ? -1 : 1)
+      if (searchFields[nextIndex]) {
+        event.preventDefault()
+        searchFields[nextIndex].focus()
+      }
+    }
+
+  }
+
   return (
-    <div
-      onDragOver={(e) => onDragOver(e, sectionKey, groupKey)}
-      onDragLeave={onDragLeave}
-      onDrop={(e) => onDrop(e, groupKey, sectionKey)}
-      className={`bg-white border rounded-lg p-3 shadow-sm transition-all flex flex-col ${isOver
-        ? "ring-2 ring-blue-400 bg-blue-50 shadow-md"
-        : "border-slate-200 hover:shadow-md"
-        }`}
-    >
+    <div className="bg-white border rounded-lg p-3 shadow-sm transition-all flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-100 min-w-0">
         {editing ? (
@@ -173,22 +188,66 @@ export const GroupCard = ({
 
       {/* Students */}
       <div className="space-y-1.5 flex-1">
-        {students.length === 0 && (
-          <p className="text-xs text-slate-400 italic text-center py-3">Drop students here</p>
+        <Input
+          value={studentSearch}
+          onChange={event => setStudentSearch(event.target.value)}
+          onKeyDown={handleStudentSearchKeyDown}
+          data-group-student-search
+          data-group-first-search={isFirstGroup ? "" : undefined}
+          placeholder="Search unassigned students..."
+          aria-label={`Search students to add to ${group.name}`}
+          className="h-8 text-xs"
+        />
+        {studentSearch.trim() && (
+          <div className="max-h-40 overflow-y-auto rounded border border-slate-200">
+            {matchingStudents.length === 0 ? (
+              <p className="px-3 py-2 text-xs text-slate-400">No matching unassigned students.</p>
+            ) : (
+              matchingStudents.map((student, index) => (
+                <button
+                  key={student.email ?? `${student.full_name ?? "student"}-${index}`}
+                  type="button"
+                  onClick={() => handleAssignStudent(student)}
+                  className="block w-full border-b border-slate-100 px-3 py-2 text-left last:border-0 hover:bg-slate-50"
+                >
+                  <span className="block truncate text-xs font-medium text-slate-800">
+                    {student.full_name ?? "Unknown"}
+                  </span>
+                  <span className="block truncate text-[11px] text-slate-500">
+                    {student.email ?? ""}
+                  </span>
+                </button>
+              ))
+            )}
+          </div>
+        )}
+       {students.length === 0 && !studentSearch.trim() && (
+          <p className="text-xs text-slate-400 italic text-center py-3">No students assigned.</p>
         )}
         {[...students]
           .sort((a, b) => (a.full_name ?? "").localeCompare(b.full_name ?? ""))
           .map((student) => (
-            <StudentBlock
-              key={student.id}
-              student={student}
-              draggable
-              onDragStart={(e) => onDragStart(e, student, groupKey, sectionKey)}
-              onDragEnd={onDragEnd}
-              className={draggedStudent?.student.id === student.id ? "opacity-40" : ""}
-              fromGroup={groupKey}
-              fromSection={sectionKey}
-            />
+            <div key={student.email ?? student.full_name} className="flex items-center gap-1">
+              <StudentBlock student={student} />
+              <UnassignDialog
+                title={`Unassign ${student.full_name ?? student.email ?? "student"}?`}
+                description={`Move ${student.full_name ?? student.email ?? "This student"} from ${group.name} to the unassigned students list.`}
+                confirmText="Unassign Student"
+                onConfirm={() => onUnassignStudent(sectionKey, group.name, student)}
+                trigger={
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    className="h-8 w-8 flex-shrink-0 p-0 text-slate-500 hover:text-red-600"
+                    aria-label={`Unassign ${student.full_name ?? student.email ?? "student"} from ${group.name}`}
+                    title="Unassign student"
+                  >
+                    <UserMinus className="h-4 w-4" />
+                  </Button>
+                }
+              />
+            </div>
           ))}
       </div>
     </div>
