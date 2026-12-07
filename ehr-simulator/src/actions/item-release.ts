@@ -2,7 +2,7 @@
 
 import { createRoleGatedClient } from "@/actions/roleGatedClient";
 import { ActionResponse } from "./cases";
-import { PREVIEW_SESSION_ID, ReleasableItemType, RELEASABLE_ITEMS, SessionItemReleasesByTable } from "@/lib/item-release/itemRelease";
+import { PREVIEW_SESSION_ID, ReleasableItemType, RELEASABLE_ITEMS, SessionItemReleasesByTable, RELEASABLE_ITEM_LABELS } from "@/lib/item-release/itemRelease";
 import { Database } from "../../database.types";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 
@@ -11,24 +11,56 @@ export type ReleasableItem = {
   id: string;
 };
 
-export type ReleasePendingItem = {
+type ReleasePendingItem = {
   type: ReleasableItemType;
   id: string;
   phase: number;
   label: string | null;
 };
 
-export type ReleasedItem = {
+type ReleasedItem = {
   type: ReleasableItemType;
   id: string;
   releasedAt: string;
   label: string | null;
 };
 
-export type ReleasePanelData = {
-  pending: ReleasePendingItem[];
-  released: ReleasedItem[];
+export type ReleasePanelItem = {
+  type: ReleasableItemType;
+  id: string;
+  displayName: string;
 };
+
+export type ReleasePanelTypeGroup = {
+  type: ReleasableItemType;
+  typeLabel: string;
+  items: ReleasePanelItem[];
+};
+
+export type ReleasePanelPhase = {
+  phase: number;
+  typeGroups: ReleasePanelTypeGroup[];
+};
+
+export type ReleasedPanelEntry = {
+  type: ReleasableItemType;
+  id: string;
+  displayName: string;
+  releasedAt: string;
+};
+
+export type ReleasePanelData = {
+  /** Pending items grouped by phase, then type; only non-empty groups. */
+  phases: ReleasePanelPhase[];
+  released: ReleasedPanelEntry[];
+};
+
+/** Item label, or a stable "<Type label> <n>" fallback when unlabeled. */
+const panelDisplayName = (
+  label: string | null,
+  type: ReleasableItemType,
+  fallbackIndex: number,
+): string => label ?? `${RELEASABLE_ITEM_LABELS[type]} ${fallbackIndex}`;
 
 const resolvePreviewSessionId = (id: string) =>
   id === PREVIEW_SESSION_ID ? "00000000-0000-0000-0000-000000000000" : id;
@@ -58,9 +90,10 @@ async function fetchReleasedLabels(
 ): Promise<Map<string, string | null>> {
   const labels = new Map<string, string | null>();
 
-  if (type === "order") {
+  if (type === "order" || type === "media") {
+    // Both label by `title`, but live in different tables.
     const { data, error } = await supabase
-      .from("orders")
+      .from(RELEASABLE_ITEMS[type].itemTable)
       .select("id, title")
       .in("id", releasedIds);
 
@@ -93,9 +126,10 @@ async function fetchPendingRows(
   type: ReleasableItemType,
   caseId: string,
 ): Promise<Array<{ id: string; phase: number; label: string | null }>> {
-  if (type === "order") {
+  if (type === "order" || type === "media") {
+    // Both label by `title`, but live in different tables.
     const { data, error } = await supabase
-      .from("orders")
+      .from(RELEASABLE_ITEMS[type].itemTable)
       .select("id, phase, title")
       .eq("case_id", caseId)
       .gt("phase", 1);
@@ -321,10 +355,46 @@ export async function getReleasePanelData(
       });
     }
 
+    const pendingByPhase = new Map<number, Map<ReleasableItemType, ReleasePendingItem[]>>();
+    for (const item of pending) {
+      const typeGroups = pendingByPhase.get(item.phase) ?? new Map();
+      typeGroups.set(item.type, [...(typeGroups.get(item.type) ?? []), item]);
+      pendingByPhase.set(item.phase, typeGroups);
+    }
+
+    const phases: ReleasePanelPhase[] = [...pendingByPhase.entries()]
+      .sort(([a], [b]) => a - b)
+      .map(([phase, typeGroups]) => ({
+        phase,
+        typeGroups: (Object.keys(RELEASABLE_ITEM_LABELS) as ReleasableItemType[])
+          .filter((type) => typeGroups.has(type))
+          .map((type) => ({
+            type,
+            typeLabel: RELEASABLE_ITEM_LABELS[type],
+            items: (typeGroups.get(type) ?? []).map((item, index) => ({
+              type,
+              id: item.id,
+              displayName: panelDisplayName(item.label, type, index + 1),
+            })),
+          })),
+      }));
+
+    const fallbackCounts = new Map<ReleasableItemType, number>();
+    const releasedEntries: ReleasedPanelEntry[] = released.map((entry) => {
+      const fallbackIndex = (fallbackCounts.get(entry.type) ?? 0) + 1;
+      fallbackCounts.set(entry.type, fallbackIndex);
+      return {
+        type: entry.type,
+        id: entry.id,
+        displayName: panelDisplayName(entry.label, entry.type, fallbackIndex),
+        releasedAt: entry.releasedAt,
+      };
+    });
+
     return {
       success: true,
       message: "",
-      data: { pending, released },
+      data: { phases, released: releasedEntries },
     };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Failed to load release panel data.";

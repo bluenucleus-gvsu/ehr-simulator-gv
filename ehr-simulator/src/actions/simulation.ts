@@ -9,11 +9,16 @@ import { routes } from "@/lib/routes";
 import { assertStudentActiveSessionWrite } from "@/actions/simulation/assertStudentActiveSessionWrite";
 
 import { createRoleGatedClient } from "./roleGatedClient";
-import { resolvePreviewSessionId } from "@/lib/item-release/itemRelease";
+import { isVisibleInSim, PREVIEW_SESSION_ID, resolvePreviewSessionId } from "@/lib/item-release/itemRelease";
 
 export type EditableStudentNoteUpsert = Database['public']['Tables']['editable_clinical_documents']['Insert'];
 export type EditableStudentNote = Database['public']['Tables']['editable_clinical_documents']['Row'];
 export type ClinicalDocument = Database['public']['Tables']['clinical_documents']['Row'];
+export type CaseImage = Database['public']['Tables']['case_images']['Row'];
+export type CaseMediaView = Pick<
+  CaseImage,
+  'id' | 'preview_url' | 'title' | 'description' | 'department' | 'provider' | 'time_offset' | 'phase' | 'is_in_presim'
+>;
 export type DatabaseMedicationOrder = Database['public']['Tables']['medication_orders'];
 export type DatabaseMedAdministration = Database['public']['Views']['all_medication_administrations']['Row'];
 export type CaseDocumentationInsert = Database['public']['Tables']['documentation_results']['Insert'];
@@ -282,31 +287,47 @@ export async function getMedicationAdministrations(caseId: string, sessionId: st
   }
 }
 
-export async function getMedia(caseId: string) {
+export async function getMedia(caseId: string, sessionId: string, isPresim: boolean) {
   const supabase = createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.SUPABASE_SERVICE_ROLE_KEY!
   )
+  const resolvedSessionId = resolvePreviewSessionId(sessionId);
 
   const { data, error } = await supabase
     .from('case_images')
-    .select('id, preview_url')
+    .select('id, preview_url, title, description, department, provider, time_offset, phase, is_in_presim')
     .eq('case_id', caseId)
 
-
-  if (!error) {
-    return {
-      success: true,
-      data: data ?? [],
-      message: 'Successfully retrieved media'
-    }
+  if (error) {
+    return { success: false, message: "Failed to retrieve media.", error };
   }
 
-  return {
-    success: false,
-    message: 'Failed to retrieve media',
-    error
+  // Preview sessions have no releases to pull from - must set to null.
+  const isPreviewSession = sessionId === PREVIEW_SESSION_ID;
+  const releases = isPreviewSession
+    ? null
+    : await supabase
+      .from("case_media_releases")
+      .select("item_id")
+      .eq("session_id", resolvedSessionId);
+
+  if (releases?.error) {
+    return { success: false, message: "Failed to retrieve media releases.", error: releases.error };
   }
+
+  const releasedIds = isPreviewSession
+    ? new Set((data ?? []).filter((image) => image.phase > 1).map((image) => image.id))
+    : new Set((releases?.data ?? []).map((release) => release.item_id));
+  const visible: CaseMediaView[] = (data ?? []).filter((image) =>
+    isVisibleInSim(
+      { id: image.id, phase: image.phase, isInPresim: image.is_in_presim },
+      isPresim,
+      releasedIds,
+    ),
+  );
+
+  return { success: true, data: visible, message: "Successfully retrieved media." };
 }
 
 type OrderAndMedicationType = ExtractData<typeof getMedicationOrders>;

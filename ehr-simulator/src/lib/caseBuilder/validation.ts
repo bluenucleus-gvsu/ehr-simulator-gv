@@ -198,9 +198,25 @@ export function assertValidSaveRequest(
           requiredString(item, `media[${index}]`);
           return;
         }
-        const image = record(item, `media[${index}]`);
-        if (!image.previewUrl && !image.file && !image.storagePath) {
+        const media = record(item, `media[${index}]`);
+        if (!media.previewUrl && !media.file && !media.storagePath) {
           fail(`media[${index}] must contain a URL, file, or storage path.`);
+        }
+        const phase = assertPhase(media.phase, `media[${index}].phase`);
+        if (phase > 1 && media.isInPresim === true) {
+          fail(`media[${index}] cannot be in pre-sim when set for faculty-release.`);
+        }
+        if (phase === 1 && media.time_offset === null) {
+          fail(`media[${index}] must have a time offset if in phase 1.`);
+
+        }
+        if (media.timeOffset !== undefined && media.timeOffset !== null) {
+          const timeOffset = finiteNumber(media.timeOffset, `media[${index}].timeOffset`);
+          if (!Number.isInteger(timeOffset)) fail(`media[${index}].timeOffset must be a whole number.`);
+          if (phase > 1) fail(`media[${index}] is faculty-released (phase > 1) and cannot have a time offset.`);
+        }
+        if (phase === 1 && media.timeOffset === null && media.timeOffset === undefined) {
+          fail(`media[${index}] is in Phase 1 and must have a time offset`)
         }
       });
       return;

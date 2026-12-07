@@ -131,6 +131,26 @@ describe("buildReleaseUpdateSummary", () => {
     });
   });
 
+  it("maps media releases to the Media section using title as the label", () => {
+    const summary = buildReleaseUpdateSummary(
+      makeMap({}, "case_media_releases"),
+      makeMap({ image1: "t1", image2: "t2" }, "case_media_releases"),
+      {
+        caseImages: [
+          { id: "image1", preview_url: "https://example.test/image.png", title: "CT Head & Neck Angiogram" },
+          { id: "image2", preview_url: "https://example.test/other.png", title: null },
+        ],
+      } as unknown as CaseBundle,
+    );
+
+    expect(summary.sections[0]).toMatchObject({
+      key: "media",
+      label: "Media",
+      items: ["CT Head & Neck Angiogram", "Media item 2"],
+      summary: "New 2 media items available.",
+    });
+  });
+
   it("maps medication_order releases to the MAR section, falling back to the medication name", () => {
     const bundle = {
       medicationOrders: [

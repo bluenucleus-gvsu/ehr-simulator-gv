@@ -154,7 +154,7 @@ export function SimSessionProvider({ children }: { children: React.ReactNode }) 
         }
       } else {
         applySessionState(null);
-        if (nextUserRole === "admin" && isPreviewSession) {
+        if (nextUserRole === "admin" || nextUserRole === "faculty" && isPreviewSession) {
           const previewMap = buildPreviewReleasedItems(caseBundle, Date.now());
           setReleasedItems(previewMap);
           setReleasedItemsAtLoad(previewMap);

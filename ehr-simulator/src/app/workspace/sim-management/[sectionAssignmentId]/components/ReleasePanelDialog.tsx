@@ -1,6 +1,6 @@
 "use client";
 
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   Dialog,
   DialogContent,
@@ -13,15 +13,14 @@ import { toast } from "sonner";
 import { RotateCcw, Send } from "lucide-react";
 import {
   getReleasePanelData,
+  ReleasePanelItem,
   releaseSessionItems,
   unreleaseSessionItems,
-  type ReleasedItem,
+  type ReleasedPanelEntry,
   type ReleasePanelData,
-  type ReleasePendingItem,
 } from "@/actions/item-release";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card } from "@/components/ui/card";
-import { ReleasableItemType } from "@/lib/item-release/itemRelease";
 
 interface ReleasePanelProps {
   open: boolean;
@@ -31,39 +30,13 @@ interface ReleasePanelProps {
   phaseCount: number;
 }
 
-const TYPE_LABELS: Record<ReleasableItemType, string> = {
-  lab_result: "Lab panel",
-  clinical_document: "Note",
-  order: "Clinical order",
-  medication_order: "Med order",
-};
-
-function itemDisplayName(
-  label: string | null,
-  type: ReleasableItemType,
-  fallbackIndex: number,
-): string {
-  if (label) return label;
-  return `${TYPE_LABELS[type] ?? type} ${fallbackIndex}`;
-}
-
-function groupByPhase<T extends { phase: number }>(items: T[]): Map<number, T[]> {
-  const grouped = new Map<number, T[]>();
-  items.forEach((item) => {
-    const phaseItems = grouped.get(item.phase) ?? [];
-    phaseItems.push(item);
-    grouped.set(item.phase, phaseItems);
-  });
-  return grouped;
-}
-
 export default function ReleasePanelDialog({
   open,
   onOpenChange,
   groupName,
   sessionId,
   phaseCount,
-}: ReleasePanelProps) {
+}: Readonly<ReleasePanelProps>) {
   const [loading, setLoading] = useState(false);
   const [working, setWorking] = useState<string | null>(null);
   const [error, setError] = useState("");
@@ -97,17 +70,13 @@ export default function ReleasePanelDialog({
     onOpenChange(nextOpen);
   };
 
-  const pendingByPhase = useMemo(
-    () => groupByPhase(panelData?.pending ?? []),
-    [panelData],
-  );
   const phases = useMemo(
     () => Array.from({ length: Math.max(0, phaseCount - 1) }, (_, i) => i + 2),
     [phaseCount],
   );
 
   const releaseItems = async (
-    items: ReleasePendingItem[],
+    items: ReleasePanelItem[],
     workKey: string,
     successMessage: string,
   ) => {
@@ -126,7 +95,7 @@ export default function ReleasePanelDialog({
     await loadPanelData();
   };
 
-  const unreleaseItems = async (entries: ReleasedItem[], workKey: string) => {
+  const unreleaseItems = async (entries: ReleasedPanelEntry[], workKey: string) => {
     if (entries.length === 0 || working) return;
     setWorking(workKey);
     const response = await unreleaseSessionItems(
@@ -141,7 +110,6 @@ export default function ReleasePanelDialog({
     toast.success("Content removed from this group's chart.");
     await loadPanelData();
   };
-
   const releasedEntries = panelData?.released ?? [];
 
   return (
@@ -168,80 +136,84 @@ export default function ReleasePanelDialog({
         {!loading && !error && (
           <div className="flex gap-4">
             {phases.map((phase) => {
-              const phaseItems = pendingByPhase.get(phase) ?? [];
-
-              const byType = new Map<ReleasableItemType, number>();
-              phaseItems.forEach((item) => {
-                byType.set(item.type, (byType.get(item.type) ?? 0) + 1);
-              });
-
-              const summary = [...byType.entries()]
-                .map(([type, count]) => `${count} ${TYPE_LABELS[type] ?? type}${count === 1 ? "" : "s"}`)
+              const phaseData = panelData?.phases.find((p) => p.phase === phase);
+              const typeGroups = phaseData?.typeGroups ?? [];
+              const phaseItems = typeGroups.flatMap((group) => group.items);
+              const summary = typeGroups
+                .map((group) => `${group.items.length} ${group.typeLabel}${group.items.length === 1 ? "" : "s"}`)
                 .join(", ");
 
               return (
-                <Card key={phase} data-testid={`release-phase-card-${phase}`} className="flex-1 grid grid-cols-[2fr_1fr] gap-x-4 gap-y-2 p-3 space-y-2">
-                  <div className="pb-2">
-                    <p className="font-semibold text-slate-800">Phase {phase}</p>
-                    <p className="text-sm text-slate-500">{summary}</p>
+                <Card key={phase} data-testid={`release-phase-card-${phase}`} className="flex-1 grid content-start gap-y-2 p-3">
+                  <div className="flex items-center justify-between gap-x-4 pb-1">
+                    <div>
+                      <p className="font-semibold text-lg text-slate-800">Phase {phase}</p>
+                      {phaseItems.length > 0 && (
+                        <p className="text-sm text-slate-500">{summary}</p>
+                      )}
+                    </div>
+                    {phaseItems.length > 0 && (
+                      <Button
+                        type="button"
+                        size="sm"
+                        className="text-sm"
+                        disabled={working !== null}
+                        onClick={() =>
+                          releaseItems(
+                            phaseItems,
+                            `phase-${phase}`,
+                            `Phase ${phase} released to ${groupName}.`,
+                          )
+                        }
+                      >
+                        <Send className="size-3.5 mr-1" />
+                        {working === `phase-${phase}` ? "Releasing…" : "Release all"}
+                      </Button>
+                    )}
                   </div>
 
                   {phaseItems.length === 0 ? (
-                    <div></div>
+                    <p className="text-center text-sm text-slate-400">No items to release</p>
                   ) : (
-                    <Button
-                      type="button"
-                      size="sm"
-                      className="text-sm"
-                      disabled={working !== null}
-                      onClick={() =>
-                        releaseItems(
-                          phaseItems,
-                          `phase-${phase}`,
-                          `Phase ${phase} released to ${groupName}.`,
-                        )
-                      }
-                    >
-                      <Send className="size-3.5 mr-1" />
-                      {working === `phase-${phase}` ? "Releasing…" : "Release all"}
-                    </Button>)}
-                  {phaseItems.length === 0 ? (
-                    <p className="col-span-2 text-center text-sm text-slate-400">No items to release</p>
-                  ) : (
-                    phaseItems.map((item, itemIndex) => {
-                      const fallbackIndex = phaseItems
-                        .slice(0, itemIndex + 1)
-                        .filter((other) => other.type === item.type).length;
-                      const displayName = itemDisplayName(
-                        item.label,
-                        item.type,
-                        fallbackIndex,
-                      );
+                    typeGroups.map((group) => {
                       return (
-                        <Fragment key={item.id}>
-                          <span className="text-sm text-slate-600 line-clamp-2">
-                            {displayName}
-                          </span>
-                          <Button
-                            type="button"
-                            size="sm"
-                            variant="outline"
-                            className="text-sm h-6 ml-2 shrink-0"
-                            data-testid={`release-item-${displayName}`}
-                            disabled={working !== null}
-                            onClick={() =>
-                              releaseItems(
-                                [item],
-                                `item-${item.id}`,
-                                `${displayName} released to ${groupName}.`,
-                              )
-                            }
-                          >
-                            {working === `item-${item.id}` ? "Releasing…" : "Release"}
-                          </Button>
-                        </Fragment>
+                        <div key={group.type} className="min-w-0 pb-2">
+                          <p className="pb-1 mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500 border-b border-slate-300">
+                            {group.typeLabel}
+                          </p>
+                          {group.items.map((item) => {
+                            return (
+                              <div
+                                key={`${item.type}-${item.id}`}
+                                className="flex items-center justify-between py-1"
+                              >
+                                <span className="min-w-0 text-sm line-clamp-2">
+                                  {item.displayName}
+                                </span>
+                                <Button
+                                  type="button"
+                                  size="sm"
+                                  variant="outline"
+                                  className="text-sm h-6 shrink-0"
+                                  data-testid={`release-item-${item.displayName}`}
+                                  disabled={working !== null}
+                                  onClick={() =>
+                                    releaseItems(
+                                      [item],
+                                      `item-${item.id}`,
+                                      `${item.displayName} released to ${groupName}.`,
+                                    )
+                                  }
+                                >
+                                  {working === `item-${item.id}` ? "Releasing…" : "Release"}
+                                </Button>
+                              </div>
+                            );
+                          })}
+                        </div>
                       );
-                    }))}
+                    })
+                  )}
                 </Card>
               );
             })}
@@ -268,15 +240,12 @@ export default function ReleasePanelDialog({
               </Button>
             </div>
             <ul className="divide-y divide-slate-200 max-h-60 overflow-y-auto">
-              {releasedEntries.map((entry, entryIndex) => {
-                const fallbackIndex = releasedEntries
-                  .slice(0, entryIndex + 1)
-                  .filter((other) => other.type === entry.type).length;
+              {releasedEntries.map((entry) => {
                 return (
                   <li key={`${entry.type}-${entry.id}`} className="flex items-center justify-between py-2">
                     <div className="min-w-0">
                       <span className="text-sm text-slate-600 truncate">
-                        {itemDisplayName(entry.label, entry.type, fallbackIndex)}
+                        {entry.displayName}
                       </span>
                       <span className="text-[10px] text-slate-400 ml-2">
                         {new Date(entry.releasedAt).toLocaleTimeString(undefined, {
@@ -290,7 +259,7 @@ export default function ReleasePanelDialog({
                       size="sm"
                       variant="outline"
                       className="text-xs h-6 ml-2 shrink-0"
-                      data-testid={`unrelease-item-${itemDisplayName(entry.label, entry.type, fallbackIndex)}`}
+                      data-testid={`unrelease-item-${entry.displayName}`}
                       disabled={working !== null}
                       onClick={() => unreleaseItems([entry], `un-${entry.id}`)}
                     >
@@ -303,6 +272,6 @@ export default function ReleasePanelDialog({
           </Card>
         )}
       </DialogContent>
-    </Dialog>
+    </Dialog >
   );
 }
