@@ -104,6 +104,7 @@ export function assertValidSaveRequest(
       const payload = record(payloadValue, "demographics");
       requiredString(payload.firstName, "First name");
       requiredString(payload.lastName, "Last name");
+      requiredString(payload.name, "Case identifier");
       requiredString(payload.summary, "Case summary");
       const codeStatus = requiredString(payload.codeStatus, "Code status");
       if (!["Full", "DNR", "Partial"].includes(codeStatus)) fail("Code status is not recognized.");

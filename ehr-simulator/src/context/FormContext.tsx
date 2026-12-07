@@ -46,6 +46,7 @@ export const defaultDemographicData: DemographicFormData = {
   language: '',
   needsInterpreter: false,
   lastName: '',
+  name: '',
   precautions: '',
   relationshipStatus: '',
   religion: '',

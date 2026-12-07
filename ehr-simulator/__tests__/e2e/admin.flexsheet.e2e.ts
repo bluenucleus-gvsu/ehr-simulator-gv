@@ -67,6 +67,7 @@ test("FlexSheet Template Form renders correct defaults", async ({ page }) => {
   await expect(page.locator('#caseSpecialty')).toHaveText('OB');
   await page.locator('#firstName').fill('Jimmy');
   await page.locator('#lastName').fill('Houston');
+  await page.locator('#name').fill('Case Jimmy Houston 1');
   await page.locator('#age').fill('45');
   await page.locator("#codeStatus").click();
   await page.getByRole('option', { name: 'Partial' }).click();
