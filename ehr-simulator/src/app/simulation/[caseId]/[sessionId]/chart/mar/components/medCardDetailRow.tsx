@@ -1,4 +1,4 @@
-import type { AllMedicationTypes, IvMedication, MedicationOrder } from "./marData";
+import type { AllMedicationTypes, EpiduralMedication, IvMedication, MedicationOrder } from "./marData";
 import { Separator } from "@/components/ui/separator";
 import { isSlidingScaleInsulin } from "@/lib/medications";
 
@@ -25,7 +25,7 @@ function renderBaseMedCardDetails(order: MedicationOrder) {
   )
 }
 
-function renderIvMedDetails(order: MedicationOrder, medication: IvMedication) {
+function renderIvMedDetails(order: MedicationOrder, medication: IvMedication | EpiduralMedication) {
   return (
     <div className="flex gap-1.5 h-fit flex-wrap">
       <span className="text-nowrap">{medication.route}</span>
@@ -64,6 +64,7 @@ export const MedCardDetailRow = (medication: AllMedicationTypes, order: Medicati
     case "PO":
     case "SL":
     case "IM":
+    case "Vaginal":
     case "Inhalation":
       return (
         <div className="flex gap-1.5 h-fit flex-wrap">
@@ -71,6 +72,7 @@ export const MedCardDetailRow = (medication: AllMedicationTypes, order: Medicati
           {renderBaseMedCardDetails(order)}
         </div>
       )
+    case "Epidural":
     case "IV":
       return (
         renderIvMedDetails(order, medication)

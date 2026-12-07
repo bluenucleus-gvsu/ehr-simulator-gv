@@ -1,4 +1,4 @@
-import { AllMedicationTypes, InjectableMedication, InsulinMedication, IvMedication, MedAdministrationInstance, MedicationOrder, OralMedication } from "@/app/simulation/[caseId]/[sessionId]/chart/mar/components/marData";
+import { AllMedicationTypes, EpiduralMedication, InjectableMedication, InsulinMedication, IvMedication, MedAdministrationInstance, MedicationOrder, OralMedication } from "@/app/simulation/[caseId]/[sessionId]/chart/mar/components/marData";
 import { TablesInsert } from "../../database.types";
 import { Database } from '../../database.types'
 import { addHours, endOfHour, format, isSameDay, startOfHour } from "date-fns";
@@ -6,17 +6,16 @@ import { DatabaseMedication } from "@/actions/simulation";
 
 export type MedicationFrequency = Database['public']['Enums']['medication_frequencies'];
 export type MedicationPriority = Database['public']['Enums']['medication_priorities'];
-
 export type MedicationOrderInsert = TablesInsert<"medication_orders">
 export type MedicationAdministrationInsert = TablesInsert<'medication_administrations'>;
 export type FrequencyEnum = Database['public']['Enums']['medication_frequencies'];
+
 export interface MedCardColumn {
   startTime: Date;
   endTime: Date;
   colHeader: string;
   associatedAdministrations?: MedAdministrationInstance[];
 }
-
 
 export function transformMedicationAdministrationsToSchema(
   caseId: string,
@@ -134,6 +133,16 @@ export function mapDatabaseMedToFrontend(dbMed: DatabaseMedication): AllMedicati
         ...baseMed,
         route: "SC",
       } as InjectableMedication;
+
+    case "Epidural":
+      return {
+        ...baseMed,
+        route: "Epidural",
+        infusionRateUnit: (dbMed.infusion_rate_unit as "mL/hr" | "mg/hr" | "units/hr") || undefined,
+        diluent: dbMed.diluent || undefined,
+        totalVolume: dbMed.total_volume || undefined,
+      } as EpiduralMedication;
+
 
     default:
       return baseMed as AllMedicationTypes;
