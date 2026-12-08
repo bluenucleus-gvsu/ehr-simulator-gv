@@ -138,7 +138,8 @@ const MediaForm = () => {
     if (!e.target.files || isSavingMediaRef.current) return;
 
     const selectedFiles = Array.from(e.target.files).filter((file) => {
-      if (!file.type.startsWith('image/') || file.type === "application/pdf") return false;
+      if (!file.type.startsWith('image/') && !file.type.startsWith("application/pdf")) return false;
+
       if (file.size >= MAX_SIZE_MB * 1024 * 1024) {
         toast.error(`${file.name} exceeds ${MAX_SIZE_MB}MB and was skipped.`);
         return false;
@@ -233,7 +234,7 @@ const MediaForm = () => {
                   id="image-upload"
                   type="file"
                   multiple
-                  accept="image/*"
+                  accept="image/*,application/pdf,.pdf"
                   disabled={isSavingMedia}
                   onChange={handleMediaUpload}
                   className="pt-2"
