@@ -55,6 +55,7 @@ export function MediaItemCollapsible({
   onRemove,
 }: MediaItemCollapsibleProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const isPdf = new URL(media.previewUrl).pathname.toLowerCase().endsWith('.pdf')
 
   return (
     <Collapsible
@@ -197,14 +198,21 @@ export function MediaItemCollapsible({
               </div>
             </div>
           </div>
-          <div className="relative h-120 w-full overflow-hidden rounded-lg bg-slate-100/50 border">
-            <Image
-              src={media.previewUrl}
-              alt={media.title || "Case media"}
-              fill
-              className="object-contain"
-            />
-          </div>
+
+          {isPdf ?
+            <div className="h-140 w-full overflow-hidden rounded-lg bg-slate-100/50 border">
+              <iframe src={media.previewUrl} title="Clinical Document" className="h-140 w-full" />
+            </div>
+            :
+            <div className="relative h-120 w-full overflow-hidden rounded-lg bg-slate-100/50 border">
+              <Image
+                src={media.previewUrl}
+                alt={media.title || "Case media"}
+                fill
+                className="object-contain"
+              />
+            </div>
+          }
         </div>
         <CollapsibleTrigger asChild>
           <button
