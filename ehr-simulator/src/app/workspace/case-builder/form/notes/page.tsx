@@ -18,9 +18,8 @@ import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import InfoTooltip from "../../../../../components/helpTooltip";
 import { useRouter } from "next/navigation";
-import { categories, specialties } from "@/utils/form";
+import { categories, ClinicalNote, specialties } from "@/utils/form";
 
-import { ClinicalNote } from "@/app/simulation/[caseId]/[sessionId]/chart/notes/components/notesData";
 import NoteFormDisplay from "./noteFormDisplay";
 import { useFormContext } from "@/context/FormContext";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -93,6 +92,7 @@ export default function NotesForm() {
       : -1 * (((Number(days) || 0) * 1440) + ((Number(hours) || 0) * 60) + (Number(minutes) || 0));
 
     const newNote = {
+      id: crypto.randomUUID(),
       title: category ? `${category} Note` : "Progress Note",
       author,
       specialty,
@@ -297,11 +297,11 @@ export default function NotesForm() {
                 </div>
               )}
 
-              {sortedNotes.map((note, index) => (
-                <div key={index} className="group relative">
+              {sortedNotes.map((note) => (
+                <div key={note.id} className="group relative">
                   <NoteFormDisplay
                     note={note}
-                    onDelete={() => setNotes(notes.filter((_, i) => i !== index))}
+                    onDelete={() => setNotes(notes.filter((n) => n.id !== note.id))}
                   />
                 </div>
               ))}

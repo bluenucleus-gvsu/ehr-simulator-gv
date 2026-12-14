@@ -1,7 +1,6 @@
 import { LabTableData } from "@/app/simulation/[caseId]/[sessionId]/chart/labs/components/labsData";
 import { LabColumn } from "@/lib/labTypes";
 import { AllMedicationTypes, MedAdministrationInstance, MedicationOrder } from "@/app/simulation/[caseId]/[sessionId]/chart/mar/components/marData";
-import { ClinicalNote } from "@/app/simulation/[caseId]/[sessionId]/chart/notes/components/notesData";
 import { OrderFormRow } from "@/lib/orders";
 import { FlexSheetData } from "@/lib/flexSheet/flexSheetTypes";
 import { CaseSpecialty } from "@/lib/flexSheet/flexSheetTemplate";
@@ -76,6 +75,18 @@ export interface IntakeOutputFormData {
 export interface MedOrderFormData {
   createdOrders: MedicationOrder[];
   selectedMeds: AllMedicationTypes[];
+}
+
+export interface ClinicalNote {
+  id: string;
+  title: string;
+  author: string;
+  specialty: string;
+  timeOffset: number | null;
+  excludedFromPresim: boolean;
+  content: string;
+  phase?: number;
+  label?: string | null;
 }
 
 export interface MediaItem {
