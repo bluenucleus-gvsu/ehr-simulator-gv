@@ -12,13 +12,13 @@ import {
   User,
   Clock,
   Stethoscope,
-  ClipboardList,
-  Send
+  ClipboardList
 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { addMinutes, format } from "date-fns"
 import DOMPurify from "dompurify"
 import { ClinicalDocumentView } from "@/actions/simulation"
+import PhaseBadge from "../../components/phaseBadge"
 
 const displayDate = (startTime: number | null, offset: number | null) => {
   if (!startTime || offset === null) {
@@ -84,21 +84,14 @@ export default function NoteDisplay({ note, startTime, displayOffset, phase }: N
         </div>
 
         <div className="flex items-center justify-between w-full sm:w-auto gap-4 pl-[3.25rem] sm:pl-0">
-          <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-100">
-            {phase
-              ? (
-                <>
-                  <Send size={12} />
-                  <span>Faculty Released: Phase {phase}</span>
-                </>
-              )
-              : (
-                <>
-                  <Clock size={12} />
-                  {displayDate(startTime, displayOffset ?? note.time_offset)}
-                </>
-              )}
-          </div>
+          {phase ? (
+            <PhaseBadge phase={phase} />
+          ) : (
+            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-100">
+              <Clock size={12} />
+              {displayDate(startTime, displayOffset ?? note.time_offset)}
+            </div>
+          )}
 
           <CollapsibleTrigger asChild>
             <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-slate-700 hover:bg-slate-200/50 shrink-0">

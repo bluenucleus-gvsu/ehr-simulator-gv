@@ -17,6 +17,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { OrderTitleColumn, OrderTitleRow, statusColor } from "@/lib/orders"
+import PhaseBadge from "../../components/phaseBadge"
 
 interface OrdersTableProps {
   columnNames: OrderTitleColumn[],
@@ -61,12 +62,14 @@ const OrdersTable = ({
             </div>
           )
         },
-        cell: ({ getValue }) => {
+        cell: ({ row, getValue }) => {
+          const previewPhase = row.original.previewPhase;
           return (
             <div className="flex flex-col items-end gap-1 text-right">
               <h1 className="text-xs font-medium text-wrap tracking-tight">{getValue()}</h1>
+              {previewPhase != null && <PhaseBadge phase={previewPhase} />}
             </div>
-          )
+          );
         }
       }),
 

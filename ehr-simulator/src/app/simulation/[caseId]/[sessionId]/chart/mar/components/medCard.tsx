@@ -5,6 +5,7 @@ import { MedCardColumn } from "@/lib/medications";
 import { MedCardTitle } from "./medCardTitle";
 import { MedCardDetailRow } from "./medCardDetailRow";
 import { LastAdministrationTime } from "./lastAdministrationTime";
+import PhaseBadge from "../../components/phaseBadge";
 
 interface MedCardProps {
   medication: AllMedicationTypes;
@@ -15,6 +16,8 @@ interface MedCardProps {
   isHighlightableColumn: boolean;
   /** Minutes since `sessionStart` for the live simulation clock (wall-clock “now” in sim). */
   elapsedSimMinutes: number;
+  /** Phase number shown in faculty/admin preview for items releasing after phase 1. */
+  previewPhase?: number;
 }
 
 const MedCard = ({
@@ -25,6 +28,7 @@ const MedCard = ({
   sessionStart,
   isHighlightableColumn,
   elapsedSimMinutes,
+  previewPhase,
 }: MedCardProps) => {
 
   const simNow = addMinutes(sessionStart, elapsedSimMinutes);
@@ -65,9 +69,12 @@ const MedCard = ({
       <div className="px-4 py-3 md:w-80 lg:w-110 2xl:w-140 border-b md:border-b-0 md:border-r border-slate-100 bg-slate-50/30 flex flex-col justify-between">
         <div >
           <div className="pl-2">
-            <h4 className="font-bold text-slate-900 text-md xl:text-md pb-1">
-              {MedCardTitle(medication, order)}
-            </h4>
+            <div className="flex items-start justify-between gap-2">
+              <h4 className="font-bold text-slate-900 text-md xl:text-md pb-1">
+                {MedCardTitle(medication, order)}
+              </h4>
+              {previewPhase != null && <PhaseBadge phase={previewPhase} />}
+            </div>
           </div>
           <div className="text-[12px] text-slate-500 space-y-1 pl-4 mb-3 ml-2">
             {MedCardDetailRow(medication, order)}

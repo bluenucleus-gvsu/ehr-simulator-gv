@@ -1,6 +1,6 @@
 'use client'
 
-import { Clock, FileText, Send } from "lucide-react";
+import { Clock, FileText } from "lucide-react";
 import {
   Dialog,
   DialogContent,
@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/dialog";
 import type { CaseMediaView } from "@/actions/simulation";
 import Image from "next/image";
+import PhaseBadge from "../../components/phaseBadge";
 
 interface MediaDialogProps {
   media: CaseMediaView;
@@ -45,17 +46,14 @@ export function MediaDialog({ media, previewPhase, time }: Readonly<MediaDialogP
             </div>
           </div>
           <div className="flex shrink-0 items-center gap-2">
-            {/* Phase badge is for faculty/admin preview only; students see just the time. */}
-            {previewPhase && (
+            {/* In faculty/admin preview the phase badge replaces the timestamp. */}
+            {previewPhase && <PhaseBadge phase={previewPhase} />}
+            {!previewPhase && (
               <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-gray-500 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
-                <Send size={12} />
-                <span>Faculty Released: Phase {previewPhase}</span>
+                <Clock size={12} />
+                <span>{time ?? "Unknown"}</span>
               </div>
             )}
-            <div className="flex shrink-0 items-center gap-1.5 text-xs font-medium text-gray-500 bg-gray-50 px-2.5 py-1 rounded-md border border-gray-100">
-              <Clock size={12} />
-              <span>{time ?? "Unknown"}</span>
-            </div>
           </div>
         </button>
       </DialogTrigger>

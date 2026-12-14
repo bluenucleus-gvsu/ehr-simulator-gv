@@ -49,7 +49,7 @@ export default function MarView({
 }: MarViewData) {
   const router = useRouter();
   // context
-  const { userId, groupId, isPresim, userName, simStartTime, loading, releasedItems } = useSimSessionContext();
+  const { userId, groupId, isPresim, userName, simStartTime, loading, releasedItems, isAdminPreview } = useSimSessionContext();
   const { canEdit } = useStudentSimulationEditAccess();
   const patientWristband = String(caseId)
   // med data
@@ -520,6 +520,7 @@ export default function MarView({
               sessionStart={anchorDate}
               isHighlightableColumn={timeColumnOffset === 0}
               elapsedSimMinutes={elapsedMinutes}
+              previewPhase={isAdminPreview && (order.phase ?? 1) > 1 ? order.phase ?? 1 : undefined}
             />
           )
         })}
