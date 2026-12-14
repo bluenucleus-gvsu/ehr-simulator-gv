@@ -1,6 +1,12 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@layer utilities {
+  .keyboard-navigable-cell:has([data-keyboard-navigable-cell]:focus-visible) {
+    background-color: #f3f4f6;
+  }
+}
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {

@@ -154,6 +154,7 @@ export function useFlexSheetColumns({
                     rowId={row.original.id}
                     columnId={column.id}
                     onSelectionChange={handleSubsetSelection}
+                    onNavigate={(element, direction) => table.options.meta?.navigateCell?.(element, direction)}
                     disabled={!canEdit}
                   />
                 );

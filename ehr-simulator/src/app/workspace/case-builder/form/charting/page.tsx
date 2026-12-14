@@ -21,6 +21,7 @@ import { routes } from "@/lib/routes";
 import { mergeTemplateWithExistingRows } from "@/lib/flexSheet/flexSheetRowGenerator";
 import { buildTableTemplate } from "@/lib/flexSheet/flexSheetTemplate";
 import { getVisibleSubsetIds, isRowVisible } from "@/lib/flexSheet/flexSheetHelpers";
+import { useTableKeyboardNavigation } from "@/hooks/useTableKeyboardNavigation";
 
 
 const columnHelper = createColumnHelper<FlexSheetData>();
@@ -78,6 +79,7 @@ function ChartingForm() {
     () => chartingData.filter((row) => isRowVisible(row, getVisibleSubsetIds(fieldSelections))),
     [chartingData, fieldSelections]
   );
+  const { containerRef, navigateCell } = useTableKeyboardNavigation();
 
   const router = useRouter()
 
@@ -208,6 +210,7 @@ function ChartingForm() {
                       rowId={row.original.id}
                       columnId={column.id}
                       onSelectionChange={handleSubsetSelection}
+                      onNavigate={navigateCell}
                     />
                   )
               }
@@ -229,6 +232,7 @@ function ChartingForm() {
       },
     },
     meta: {
+      navigateCell,
       updateData: (rowIndex, columnId, value) => {
         const rowId = visibleRows[rowIndex]?.id;
         if (!rowId) return;
@@ -278,13 +282,13 @@ function ChartingForm() {
           </div>
         </div>
 
-        <div className="flex-1 w-full border border-gray-300 rounded-t-lg bg-white shadow-sm relative flex flex-col overflow-hidden">
+        <div ref={containerRef} className="flex-1 w-full border border-gray-300 rounded-t-lg bg-white shadow-sm relative flex flex-col overflow-hidden">
           <FormTable
             table={ptTable}
             getCellClassName={(row) => {
               return row.componentType === "static"
                 ? "bg-lime-50"
-                : "bg-white border-r last:border-r-0";
+                : "keyboard-navigable-cell bg-white border-r last:border-r-0";
             }} />
         </div>
       </div>

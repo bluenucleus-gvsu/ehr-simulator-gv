@@ -30,6 +30,7 @@ const TableAssessmentSelectCell = ({ getValue, row, column, table, readOnly = fa
       rowId={row.original.id}
       columnId={column.id}
       onValueChange={handleComponentChange}
+      onNavigate={(element, direction) => table.options.meta?.navigateCell?.(element, direction)}
       className="p-0 h-6 hover:bg-muted/30"
     />
   );

@@ -20,6 +20,10 @@ import { useSimulationCase } from "@/context/SimulationCaseContext";
 import { useSimSessionContext } from "@/context/SimSessionContext";
 import { isVisibleInSim, resolveDisplayOffset, displayOffsetFor } from "@/lib/item-release/itemRelease";
 import { LabColumn, toSimReleaseItem } from "@/lib/labTypes";
+import {
+  handleTableCellKeyDown,
+  useTableKeyboardNavigation,
+} from "@/hooks/useTableKeyboardNavigation";
 
 const columnHelper = createColumnHelper<LabTableData>();
 
@@ -29,6 +33,7 @@ function LabPage() {
   const [labTableData, setLabTableData] = useState<LabTableData[]>([]);
   const [visibleColumns, setVisibleColumns] = useState<{ column: LabColumn; displayOffset: number }[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const { containerRef, navigateCell } = useTableKeyboardNavigation();
 
   useEffect(() => {
     setIsLoading(true);
@@ -140,7 +145,13 @@ function LabPage() {
             const isAbnormal = resultStatus === LabSeverityLevel.ABNORMAL
 
             return (
-              <div key={`${row.id}-${column.id}-${row.original.field}`} className="flex items-center w-full px-2">
+              <div
+                key={`${row.id}-${column.id}-${row.original.field}`}
+                data-keyboard-navigable-cell
+                tabIndex={0}
+                onKeyDown={(event) => handleTableCellKeyDown(event, navigateCell)}
+                className="flex items-center w-full px-2"
+              >
                 {isCritical && <TriangleAlert color="#e7000b" size={18} />}
                 <p className={`w-full text-right text-xs ${(isAbnormal || isCritical) && "text-red-600 font-medium"}`}>{initialValue}</p>
               </div>
@@ -150,7 +161,7 @@ function LabPage() {
       })
     })
   ],
-    [visibleColumns, simStartTime, isAdminPreview]
+    [visibleColumns, simStartTime, isAdminPreview, navigateCell]
   );
 
   const ptTable = useReactTable({
@@ -176,7 +187,7 @@ function LabPage() {
 
   return (
     <div className="flex h-full min-h-0 w-full max-w-full flex-col bg-gray-100 px-4 pt-4">
-      <div className="flex min-h-0 flex-1 w-full flex-col overflow-auto rounded-t-lg border border-gray-200">
+      <div ref={containerRef} className="flex min-h-0 flex-1 w-full flex-col overflow-auto rounded-t-lg border border-gray-200">
         <Table className="w-full overflow-x-auto">
           <TableHeader className=" bg-gray-50">
             {ptTable.getHeaderGroups().map(headerGroup => (
@@ -209,7 +220,7 @@ function LabPage() {
                     <TableCell
                       style={getPinnedStyles(cell.column, 240)}
                       key={`${cell.id}-${row.original.field}`}
-                      className={`p-0 min-w-24 border-separate border-gray-200 border-b ${rowType === "divider" ? "bg-blue-50" : "bg-white border-r border-separate"}`}
+                      className={`keyboard-navigable-cell p-0 min-w-24 border-separate border-gray-200 border-b ${rowType === "divider" ? "bg-blue-50" : "bg-white border-r border-separate"}`}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>

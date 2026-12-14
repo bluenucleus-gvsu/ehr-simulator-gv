@@ -19,6 +19,7 @@ import { saveCaseData } from "@/actions/case_builder/caseBuilder";
 import { CaseSection } from "@/lib/caseSections";
 import { routes } from "@/lib/routes";
 import { LabTableInputCell } from "./components/labTableInputCell";
+import { useTableKeyboardNavigation } from "@/hooks/useTableKeyboardNavigation";
 
 const columnHelper = createColumnHelper<LabTableData>();
 
@@ -26,6 +27,7 @@ function LabForm() {
   const { onDataChange, labData, caseId, demographicData } = useFormContext()
   const [labTableData, setLabTableData] = useState<LabTableData[]>(labData.data);
   const phaseCount = Math.max(1, Number(demographicData.phaseCount ?? 1));
+  const { containerRef, navigateCell } = useTableKeyboardNavigation();
 
   const {
     columns,
@@ -173,6 +175,7 @@ function LabForm() {
       },
     },
     meta: {
+      navigateCell,
       updateData: (rowIndex, columnId, value) => {
         if (typeof value !== 'string') return;
         setLabTableData(old =>
@@ -226,7 +229,7 @@ function LabForm() {
             </div>
           </div>
         </div >
-        <div className="flex flex-col overflow-hidden flex-1 w-full border border-gray-300 rounded-t-lg bg-white shadow-sm relative">
+        <div ref={containerRef} className="flex flex-col overflow-hidden flex-1 w-full border border-gray-300 rounded-t-lg bg-white shadow-sm relative">
           <FormTable
             table={ptTable}
             getCellClassName={(row) => {
