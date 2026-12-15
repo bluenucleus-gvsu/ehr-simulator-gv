@@ -20,7 +20,7 @@ export async function upsertCaseDemographics(
   const now = new Date().toISOString()
   const row = {
     ...(caseId ? { id: caseId } : {}),
-    name: "Case " + d.firstName + " " + d.lastName,
+    name: d.name,
     age: d.age,
     description: d.summary,
     first_name: d.firstName,

@@ -22,6 +22,7 @@ export interface DemographicFormData {
   language: string;
   needsInterpreter: boolean;
   lastName: string;
+  name: string;
   precautions: string;
   relationshipStatus: string;
   religion: string;

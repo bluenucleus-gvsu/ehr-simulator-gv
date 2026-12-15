@@ -19,6 +19,8 @@ export type ActionResponse<T = null> = {
   error?: PostgrestError;
 };
 
+const CASE_MEDIA_BUCKET = "case-media";
+
 export async function getAllSimCases(options?: { usableOnly?: boolean }) {
   const supabase = createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -266,6 +268,61 @@ export async function deleteSectionCaseAssignment(ids: string[]): Promise<Action
     return {
       success: false,
       message: err instanceof Error ? err.message : "Failed to delete assignments. Please try again.",
+    };
+  }
+}
+
+export async function deleteCase(caseId: string): Promise<ActionResponse> {
+  try {
+    const { supabase } = await createRoleGatedClient(["admin"]);
+
+    const { error } = await supabase
+      .from("cases")
+      .delete()
+      .eq("id", caseId);
+
+    if (error) {
+      return {
+        success: false,
+        message: "Failed to delete case.",
+        error: error
+      }
+    }
+
+    const { data: files, error: storageError } = await supabase
+      .storage
+      .from(CASE_MEDIA_BUCKET)
+      .list(caseId)
+
+
+    if (storageError) {
+      console.error("Removed case from DB, but failed to remove case media from storage")
+    }
+
+    if (files && files.length > 0) {
+      const paths = files.map(file => `${caseId}/${file.name}`)
+
+      const { error: removeError } = await supabase
+        .storage
+        .from(CASE_MEDIA_BUCKET)
+        .remove(paths)
+
+      if (removeError) {
+        console.error("Removed case from DB, but failed to remove case media from storage")
+      }
+    }
+
+    revalidatePath(routes.workspace.cases.getHref())
+
+    return {
+      success: true,
+      message: "Successfully deleted case."
+    }
+  } catch (err) {
+    console.error("deleteCase error:", err);
+    return {
+      success: false,
+      message: "Unexpected error: failed to delete case.",
     };
   }
 }
