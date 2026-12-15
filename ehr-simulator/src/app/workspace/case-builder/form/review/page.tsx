@@ -1,6 +1,6 @@
 "use client"
 
-import { ClipboardCheck, Image as ImageIcon } from "lucide-react";
+import { ClipboardCheck, FileText, Image as ImageIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -195,9 +195,18 @@ export default function FormReview() {
             <CardContent className="pt-4">
               {mediaData.length === 0 ? <p className="text-slate-500">No media.</p> : (
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                  {mediaData.map((image) => (
+                  {mediaData.map((image) => {
+                    const isPdf = new URL(image.previewUrl).pathname.toLowerCase().endsWith(".pdf");
+                    return (
                     <div key={image.id}>
-                      <img src={image.previewUrl} alt="Case media" className="aspect-square w-full rounded-lg border object-contain" />
+                      {isPdf ? (
+                        <div className="aspect-square w-full rounded-lg border bg-slate-50 flex flex-col items-center justify-center gap-1 text-slate-500">
+                          <FileText className="size-8" />
+                          <span className="text-xs">PDF document</span>
+                        </div>
+                      ) : (
+                        <img src={image.previewUrl} alt="Case media" className="aspect-square w-full rounded-lg border object-contain" />
+                      )}
                       <p className="mt-1 text-sm font-medium">{image.title || "Untitled media"}</p>
                       <p className="text-xs text-slate-500">
                         {image.department ? `${image.department} · ` : ""}
@@ -214,7 +223,8 @@ export default function FormReview() {
                         Phase {image.phase}{image.isInPresim ? " · Pre-Sim" : ""}
                       </p>
                     </div>
-                  ))}
+                    );
+                  })}
                 </div>
               )}
             </CardContent>
