@@ -1,9 +1,9 @@
-import { LabCellValue, LabSeverityLevel, LabTableData } from "@/app/simulation/[caseId]/[sessionId]/chart/labs/components/labsData";
-import { getResultStatus } from "@/app/simulation/[caseId]/[sessionId]/chart/labs/components/labsData";
+import { LabCellValue, LabSeverityLevel, LabTableData , getResultStatus } from "@/app/simulation/[caseId]/[sessionId]/chart/labs/components/labsData";
 import { Input } from "@/components/ui/input";
 import { Column, Row, Table } from "@tanstack/react-table";
 import { TriangleAlert } from "lucide-react";
 import { useState } from "react";
+import { handleTableCellKeyDown } from "@/hooks/useTableKeyboardNavigation";
 
 interface CellProps {
   getValue: () => string | number | boolean | object | LabCellValue | undefined;
@@ -36,25 +36,22 @@ export const LabTableInputCell = ({ getValue, row, column, table, visibleInPresi
   const isAbnormal = resultStatus === LabSeverityLevel.ABNORMAL
 
   const onBlur = () => {
-    table.options.meta?.updateData(row.index, column.id, value)
-  }
-  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      (e.target as HTMLInputElement).blur();
+    if (value !== initialSafeValue) {
+      table.options.meta?.updateData(row.index, column.id, value)
     }
-  };
-
+  }
   return (
     <div
       key={`${row.id}-${column.id}-${row.original.field}`}
-      className={`flex h-6 items-center w-full hover:bg-gray-50 ${getCellColor(visibleInPresim, value)}`}
+      className={`keyboard-navigable-cell flex h-6 items-center w-full ${getCellColor(visibleInPresim, value)}`}
     >
       <Input
         value={value}
+        data-keyboard-navigable-cell
         onChange={(e) => setValue(e.target.value)}
         onBlur={onBlur}
         className={`w-full h-6 text-right !text-xs border-0 rounded-none shadow-none focus-visible:ring-0 ${(isAbnormal || isCritical) && "text-red-600 font-medium"}`}
-        onKeyDown={onKeyDown}
+        onKeyDown={(event) => handleTableCellKeyDown(event, table.options.meta?.navigateCell)}
         key={`${row.id}-${column.id}-${row.original.field}`}
       />
       {isCritical && <TriangleAlert color="#e7000b" size={18} />}

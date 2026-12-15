@@ -6,6 +6,7 @@ import { Popover, PopoverTrigger, PopoverContent } from "@/components/ui/popover
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { ChartingOptions } from '@/lib/flexSheet/flexSheetTypes';
+import type { TableNavigationDirection } from '@/lib/tableKeyboardNavigation';
 
 interface CheckBoxListProps {
   options: ChartingOptions[];
@@ -13,6 +14,7 @@ interface CheckBoxListProps {
   rowId: string;
   columnId: string;
   onSelectionChange: (rowId: string, columnId: string, selectedValues: string[]) => void;
+  onNavigate?: (element: HTMLElement, direction: TableNavigationDirection) => void;
   disabled?: boolean;
 }
 
@@ -22,6 +24,7 @@ const CheckBoxList: React.FC<CheckBoxListProps> = ({
   rowId,
   onSelectionChange,
   columnId,
+  onNavigate,
   disabled = false,
 }) => {
   // Only track the IDs in state
@@ -71,7 +74,24 @@ const CheckBoxList: React.FC<CheckBoxListProps> = ({
   return (
     <Popover open={isPopoverOpen} onOpenChange={setIsPopoverOpen}>
       <PopoverTrigger asChild className='h-6 w-full'>
-        <button className="flex w-full items-center pl-2 text-left text-xs hover:bg-gray-50">
+        <button
+          data-keyboard-navigable-cell
+          className="flex w-full items-center pl-2 text-left text-xs hover:bg-gray-50"
+          onKeyDown={(event) => {
+            let direction: TableNavigationDirection | null = null;
+            if (event.key === "Tab") direction = event.shiftKey ? "previous" : "next";
+            if (event.key === "ArrowUp") direction = "up";
+            if (event.key === "ArrowDown") direction = "down";
+            if (event.key === "ArrowLeft") direction = "left";
+            if (event.key === "ArrowRight") direction = "right";
+
+            if (direction) {
+              if (!onNavigate) return;
+              event.preventDefault();
+              onNavigate(event.currentTarget, direction);
+            }
+          }}
+        >
           <span className='truncate'>{displayLabels || ""}</span>
         </button>
       </PopoverTrigger>

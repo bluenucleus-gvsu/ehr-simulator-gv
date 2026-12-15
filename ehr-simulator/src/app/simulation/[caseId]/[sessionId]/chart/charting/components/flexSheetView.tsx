@@ -4,7 +4,7 @@ import { useSimSessionContext } from "@/context/SimSessionContext";
 import { Loader2 } from "lucide-react";
 import FlexSheet, { FlexSheetProps } from "./flexSheet";
 
-export function FlexSheetView({ documentation, caseId, sessionId }: FlexSheetProps) {
+export function FlexSheetView({ documentation, caseId, sessionId }: Readonly<FlexSheetProps>) {
   const { loading } = useSimSessionContext();
 
   if (loading) {

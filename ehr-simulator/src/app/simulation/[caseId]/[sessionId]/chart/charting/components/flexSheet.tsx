@@ -1,6 +1,6 @@
 'use client'
 
-import { useReactTable, getCoreRowModel, flexRender, type RowData } from "@tanstack/react-table";
+import { useReactTable, getCoreRowModel, flexRender } from "@tanstack/react-table";
 import { useState } from "react";
 import { Table, TableHeader, TableRow, TableHead, TableBody, TableCell } from "@/components/ui/table";
 import { AddTimeColumnButton } from "./addTimeColButton";
@@ -9,7 +9,6 @@ import { Button } from "@/components/ui/button";
 import { PanelLeftCloseIcon, PanelLeftOpenIcon } from "lucide-react";
 import { toast } from "sonner";
 import FlexSheetColumnShifter from "./flexSheetColumnShifter";
-import { ImagingData, LabCellValue } from "../../labs/components/labsData";
 import { useSimSessionContext } from "@/context/SimSessionContext";
 import { getPinnedStyles } from "@/lib/flexSheet/flexSheetHelpers";
 import { useSimulationCase } from "@/context/SimulationCaseContext";
@@ -21,15 +20,7 @@ import { useFlexSheetDerivedData } from "@/hooks/useFlexSheetDerivedData";
 import { saveFlexSheetData } from "@/lib/flexSheet/flexSheetSave";
 import { useFlexSheetColumns } from "@/hooks/useFlexSheetColumns";
 import { DocumentationRow } from "@/actions/simulation/getAllDocumentationData";
-
-declare module '@tanstack/react-table' {
-  interface TableMeta<TData extends RowData> {
-    updateData: (
-      rowIndex: number,
-      columnId: string,
-      value: string | string[] | ImagingData | LabCellValue | Partial<TData>) => void
-  }
-}
+import { useTableKeyboardNavigation } from "@/hooks/useTableKeyboardNavigation";
 
 export interface FlexSheetProps {
   documentation: DocumentationRow[];
@@ -39,7 +30,7 @@ export interface FlexSheetProps {
 
 const TABLE_WIDTH = 6;
 
-export function FlexSheet({ documentation, caseId, sessionId }: FlexSheetProps) {
+export function FlexSheet({ documentation, caseId, sessionId }: Readonly<FlexSheetProps>) {
   const { caseBundle } = useSimulationCase();
 
   const { canEdit } = useStudentSimulationEditAccess();
@@ -72,6 +63,7 @@ export function FlexSheet({ documentation, caseId, sessionId }: FlexSheetProps) 
   const filteredData = useFlexSheetDerivedData(data, fieldSelections, timeOffsets);
 
   const canSubmit = dirtyColumns.size > 0;
+  const { containerRef, navigateCell } = useTableKeyboardNavigation();
 
   const handleSave = async () => {
     if (!canEdit) {
@@ -105,6 +97,7 @@ export function FlexSheet({ documentation, caseId, sessionId }: FlexSheetProps) 
     enablePinning: true,
     initialState: { columnPinning: { left: ["pinned"] } },
     meta: {
+      navigateCell,
       updateData: (rowIndex, columnId, value) => {
         if (!canEdit) return;
         const rowId = filteredData[rowIndex]?.id;
@@ -150,7 +143,7 @@ export function FlexSheet({ documentation, caseId, sessionId }: FlexSheetProps) 
             simStartTime={simStartTime}
           />
         </div>
-        <div className="flex min-h-0 w-full flex-1 flex-col overflow-auto rounded-md border border-gray-200">
+        <div ref={containerRef} className="flex min-h-0 w-full flex-1 flex-col overflow-auto rounded-md border border-gray-200">
           <Table className="w-full table-fixed min-w-4xl rounded-md">
             <TableHeader className=" bg-gray-50">
               {ptTable.getHeaderGroups().map((headerGroup) => (
@@ -174,7 +167,7 @@ export function FlexSheet({ documentation, caseId, sessionId }: FlexSheetProps) 
                     <TableCell
                       key={cell.id}
                       style={getPinnedStyles(cell.column)}
-                      className={`p-0 min-w-24 overflow-hidden text-gray-800 border-separate border-gray-200 border-b ${row.original.rowType === "titleRow" ? "bg-lime-50" : "bg-white border-r border-separate"}`}
+                      className={`keyboard-navigable-cell p-0 min-w-24 overflow-hidden text-gray-800 border-separate border-gray-200 border-b ${row.original.rowType === "titleRow" ? "bg-lime-50" : "bg-white border-r border-separate"}`}
                     >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>

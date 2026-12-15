@@ -7,6 +7,7 @@ import {
   Table
 } from "@tanstack/react-table";
 import { FlexSheetData } from "@/lib/flexSheet/flexSheetTypes";
+import { handleTableCellKeyDown } from "@/hooks/useTableKeyboardNavigation";
 
 
 export interface CellProps {
@@ -30,12 +31,6 @@ const TableInputCell = ({ getValue, row, column, table, readOnly = false }: Cell
     }
   };
 
-  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      (e.target as HTMLInputElement).blur();
-    }
-  };
-
   if (readOnly) {
     return (
       <div className="flex items-center h-6">
@@ -47,13 +42,14 @@ const TableInputCell = ({ getValue, row, column, table, readOnly = false }: Cell
   }
 
   return (
-    <div className="flex h-6 items-center w-full hover:bg-gray-50">
+    <div className="flex h-6 items-center w-full">
       <Input
         value={value}
+        data-keyboard-navigable-cell
         onChange={(e) => setValue(e.target.value)}
         onBlur={onBlur}
         className={`w-full h-6 text-right md:text-xs border-0 rounded-none shadow-none focus-visible:ring-0 ${alertFlag ? "text-red-600 font-medium" : ""}`}
-        onKeyDown={onKeyDown}
+        onKeyDown={(event) => handleTableCellKeyDown(event, table.options.meta?.navigateCell)}
       />
     </div>
   );

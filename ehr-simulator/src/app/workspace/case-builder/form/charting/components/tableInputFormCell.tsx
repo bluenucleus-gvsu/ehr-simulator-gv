@@ -10,6 +10,7 @@ import {
 
 import { getCellColor } from "../../labs/components/labTableInputCell";
 import { ChartingOptions, FlexSheetData } from "@/lib/flexSheet/flexSheetTypes";
+import { handleTableCellKeyDown } from "@/hooks/useTableKeyboardNavigation";
 
 interface CellProps {
   getValue: () => string | number | boolean | string[] | { subsetId: string; label: string; }[] | { low: number; high: number; } | { assessment: string; description: string; }[] | undefined;
@@ -35,20 +36,15 @@ export const TableInputFormCell = ({ getValue, row, column, table, visibleInPres
     }
   };
 
-  const onKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") {
-      (e.target as HTMLInputElement).blur();
-    }
-  };
-
   return (
-    <div className={`flex h-6 items-center w-full hover:bg-gray-50 ${getCellColor(visibleInPresim, value)}`}>
+    <div className={`flex h-6 items-center w-full ${getCellColor(visibleInPresim, value)}`}>
       <Input
         value={value}
+        data-keyboard-navigable-cell
         onChange={(e) => setValue(e.target.value)}
         onBlur={onBlur}
-        className={`w-full h-6 text-right md:text-xs border-0 rounded-none shadow-none focus-visible:ring-0  ${alertFlag ? "text-red-600 font-medium" : ""}`}
-        onKeyDown={onKeyDown}
+        className={`w-full h-6 text-right md:text-xs border-0 rounded-none shadow-none focus-visible:ring-0 ${alertFlag ? "text-red-600 font-medium" : ""}`}
+        onKeyDown={(event) => handleTableCellKeyDown(event, table.options.meta?.navigateCell)}
       />
     </div>
   );
@@ -77,6 +73,7 @@ export const TableAssessmentSelectFormCell = ({ getValue, row, column, table, vi
         rowId={row.original.id}
         columnId={column.id}
         onValueChange={handleComponentChange}
+        onNavigate={(element, direction) => table.options.meta?.navigateCell?.(element, direction)}
         className={`p-0 h-6 hover:bg-muted/30 `}
       />
     </div>
