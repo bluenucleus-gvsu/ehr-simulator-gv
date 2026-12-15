@@ -99,6 +99,7 @@ export function caseBundleToFormBlob(bundle: CaseBundle): FormBlob {
       const phase = Math.max(1, Number(note.phase ?? 1));
       const isStaged = phase > 1 || note.time_offset == null;
       return {
+        id: note.id,
         title: `${text(note, "category") || "Progress"} Note`,
         author: text(note, "author"),
         specialty: text(note, "specialty"),

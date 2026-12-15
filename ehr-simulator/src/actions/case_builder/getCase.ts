@@ -8,12 +8,13 @@ import { FlexSheetSection } from "@/lib/flexSheet/flexSheetSections";
 import { DocumentationRow } from "../simulation/getAllDocumentationData";
 import type { Database } from "../../../database.types";
 import type { Order } from "@/lib/orders";
+import { ClinicalDocument } from "../simulation";
 
 export interface CaseBundle {
   caseRow: CaseRow
   safetyAlerts: CaseBundleRow[]
   familyHistory: CaseBundleRow[]
-  clinicalDocuments: CaseBundleRow[]
+  clinicalDocuments: ClinicalDocument[]
   orders: Order[]
   labResults: LabResultsRow[]
   imagingReports: ImagingReportRow[]
@@ -231,7 +232,7 @@ export async function getCaseBundle(
     caseRow: caseRes.data as CaseRow,
     safetyAlerts: (safetyAlertsRes.data ?? []) as CaseBundleRow[],
     familyHistory: (familyHistoryRes.data ?? []) as CaseBundleRow[],
-    clinicalDocuments: (clinicalDocumentsRes.data ?? []) as CaseBundleRow[],
+    clinicalDocuments: (clinicalDocumentsRes.data ?? []) as ClinicalDocument[],
     orders: (ordersRes.data ?? []),
     labResults: (labResultsRes.data ?? []),
     imagingReports: (imagingReportsRes.data ?? []) as ImagingReportRow[],

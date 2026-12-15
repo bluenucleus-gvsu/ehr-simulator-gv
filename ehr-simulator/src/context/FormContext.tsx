@@ -2,8 +2,7 @@
 
 import { createContext, useCallback, useContext, useState } from 'react';
 
-import { CompleteFormType, defaultIoData, createDefaultLabColumn, DemographicFormData, FormBlob, HistoryFormData, IntakeOutputFormData, LabTableFormData, MedOrderFormData, MediaItem, TableFormData } from '@/utils/form';
-import { ClinicalNote } from '@/app/simulation/[caseId]/[sessionId]/chart/notes/components/notesData';
+import { CompleteFormType, defaultIoData, createDefaultLabColumn, DemographicFormData, FormBlob, HistoryFormData, IntakeOutputFormData, LabTableFormData, MedOrderFormData, MediaItem, TableFormData, ClinicalNote } from '@/utils/form';
 import { defaultOrders } from '@/lib/caseBuilder/defaultOrders';
 import { OrderFormRow } from '@/lib/orders';
 import { labTemplate } from '@/app/simulation/[caseId]/[sessionId]/chart/labs/components/labsData';

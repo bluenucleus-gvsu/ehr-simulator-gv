@@ -11,12 +11,11 @@ import { updateMedications } from "@/actions/case_builder/updateMedications";
 import { updateCaseIntakeOutput } from "@/actions/case_builder/updateCaseIntakeOutput";
 
 import { MedAdministrationInstance, MedicationOrder } from "@/app/simulation/[caseId]/[sessionId]/chart/mar/components/marData";
-import type { IntakeOutputFormData } from "@/utils/form";
+import type { ClinicalNote, IntakeOutputFormData } from "@/utils/form";
 import type {
   DemographicFormData,
   HistoryFormData,
 } from "@/utils/form";
-import type { ClinicalNote } from "@/app/simulation/[caseId]/[sessionId]/chart/notes/components/notesData";
 import type { OrderFormRow } from "@/lib/orders";
 import { FlexSheetData } from "@/lib/flexSheet/flexSheetTypes";
 import { createRoleGatedClient } from "@/actions/roleGatedClient";
