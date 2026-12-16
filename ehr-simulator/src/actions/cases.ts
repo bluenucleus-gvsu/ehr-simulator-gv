@@ -24,7 +24,7 @@ const CASE_MEDIA_BUCKET = "case-media";
 export async function getAllSimCases(options?: { usableOnly?: boolean }) {
   const supabase = createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
@@ -51,7 +51,7 @@ export async function getAllSimCases(options?: { usableOnly?: boolean }) {
 export async function getSimCaseById(id: string) {
   const supabase = createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
@@ -79,7 +79,7 @@ export async function getSimCaseById(id: string) {
 export async function getCaseByCourseId() {
   const supabase = createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
@@ -107,7 +107,7 @@ export async function getCaseByCourseId() {
 export async function getSectionCaseAssignments(courseId: string) {
   const supabase = createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
