@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Card, CardHeader, CardTitle } from "@/components/ui/card"
 import { routes } from "@/lib/routes"
 import { useRouter } from "next/navigation"
-import { useState, useRef } from "react"
+import { useState, useRef, useEffect, useCallback } from "react"
 import { SectionCard, generateGroupNames } from "./sectionCard"
 
 import { provisionStudents, getUsersByEmails } from "@/actions/users"
@@ -23,6 +23,7 @@ import type { CourseDraft } from "@/lib/courses/courseDiff"
 import StudentBlock from "./studentBlock"
 import AddStudent from "./addStudent"
 import UnassignDialog from "./unassignDialog"
+import SearchInstructionDialog from "./searchInstructionDialog"
 import CourseDetails from "./courseDetails"
 import DeleteCourseButton from "./deleteCourseButton"
 import ArchiveCourseButton from "./archiveCourseButton"
@@ -116,8 +117,73 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
   )
   const [groupSize, setGroupSize] = useState(DEFAULT_GROUP_SIZE)
   const [isPending, setIsPending] = useState(false)
-  const [draggedStudent, setDraggedStudent] = useState<{ student: Student, fromGroupKey: string, fromSectionKey: string } | null>(null)
-  const [dragOverGroup, setDragOverGroup] = useState<string | null>(null)
+  const [firstGroupSectionOpen, setFirstGroupSectionOpen] = useState(false)
+  const shouldFocusFirstGroupSearch = useRef(false)
+  const firstGroup = sections.flatMap((section) =>
+    [...section.groups]
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map((group) => ({ groupKey: group.key, sectionKey: section.key }))
+  )[0]
+  const firstGroupKey = firstGroup?.groupKey
+  const firstGroupSectionKey = firstGroup?.sectionKey
+  const firstSectionKey = sections[0]?.key
+
+  const handleAddGroup = useCallback((sectionKey: string) => {
+    setSections((prev) =>
+      prev.map((sec) => {
+        if (sec.key !== sectionKey) return sec
+        const existingNames = new Set(sec.groups.map((g) => g.name))
+        let name = ""
+        for (let i = 0; i < 702; i++) {
+          const candidate = generateGroupNames(i + 1)[i]
+          if (!existingNames.has(candidate)) {
+            name = candidate
+            break
+          }
+        }
+        return { ...sec, groups: [...sec.groups, { key: crypto.randomUUID(), name, members: [] }] }
+      })
+    )
+  }, [])
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!event.altKey || event.ctrlKey || event.metaKey || event.key.toLowerCase() !== "s") return
+      if (!firstGroupKey) {
+        if (!firstSectionKey) return
+
+        event.preventDefault()
+        shouldFocusFirstGroupSearch.current = true
+        setFirstGroupSectionOpen(true)
+        handleAddGroup(firstSectionKey)
+        return
+      }
+
+      const firstGroupSearch = document.querySelector<HTMLInputElement>("[data-group-first-search]")
+      if (firstGroupSearch) {
+        event.preventDefault()
+        firstGroupSearch.focus()
+        return
+      }
+
+      event.preventDefault()
+      shouldFocusFirstGroupSearch.current = true
+      setFirstGroupSectionOpen(true)
+    }
+
+    window.addEventListener("keydown", handleKeyDown)
+    return () => window.removeEventListener("keydown", handleKeyDown)
+  }, [firstGroupKey, firstGroupSectionKey, firstSectionKey, handleAddGroup])
+
+  useEffect(() => {
+    if (!firstGroupSectionOpen || !shouldFocusFirstGroupSearch.current) return
+
+    const firstGroupSearch = document.querySelector<HTMLInputElement>("[data-group-first-search]")
+    if (firstGroupSearch) {
+      firstGroupSearch.focus()
+      shouldFocusFirstGroupSearch.current = false
+    }
+  }, [firstGroupKey, firstGroupSectionOpen])
 
   const buildPayload = (emailToUserId: Record<string, string>): CourseDraft => ({
     name: courseName.trim(),
@@ -292,24 +358,6 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
     setSections((prev) => prev.map((sec) => ({ ...sec, groups: [] })))
   }
 
-  const handleAddGroup = (sectionKey: string) => {
-    setSections((prev) =>
-      prev.map((sec) => {
-        if (sec.key !== sectionKey) return sec
-        const existingNames = new Set(sec.groups.map((g) => g.name))
-        let name = ""
-        for (let i = 0; i < 702; i++) {
-          const candidate = generateGroupNames(i + 1)[i]
-          if (!existingNames.has(candidate)) {
-            name = candidate
-            break
-          }
-        }
-        return { ...sec, groups: [...sec.groups, { key: crypto.randomUUID(), name, members: [] }] }
-      })
-    )
-  }
-
   const handleRenameGroup = (sectionKey: string, groupKey: string, newName: string) => {
     const clean = newName.trim()
     if (!clean) return
@@ -362,91 +410,63 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
     )
   }
 
-  const handleDragStart = (e: React.DragEvent, student: Student, fromGroupKey?: string, fromSectionKey?: string) => {
-    if (fromGroupKey && fromSectionKey) {
-      setDraggedStudent({ student, fromGroupKey, fromSectionKey })
-      e.dataTransfer.effectAllowed = "move"
-    }
-  }
+  const isSameStudent = (left: Student, right: Student) => 
+    (left.id && right.id ? left.id === right.id : false) || (Boolean(left.email) && Boolean(right.email) && left.email === right.email)
 
-  const handleDragEnd = () => {
-    setDraggedStudent(null)
-    setDragOverGroup(null)
-  }
+  const handleAssignStudent = (sectionKey: string, groupName: string, student: Student) => {
+    const targetSection = sections.find((section) => section.key === sectionKey)
+    if (!targetSection?.groups.some((group) => group.name === groupName)) return
 
-  const handleDragOver = (e: React.DragEvent, sectionKey: string, groupKey: string) => {
-    e.preventDefault()
-    setDragOverGroup(`${sectionKey}::${groupKey}`)
-  }
+    setSections(prev =>
+      prev.map((section) => ({
+        ...section,
+        groups: section.groups.map((group) => {
+          const membersWithoutStudent = group.members.filter(
+            (existing) => !isSameStudent(existing, student)
+          )
 
-  const handleDragLeave = (e: React.DragEvent) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node)) {
-      setDragOverGroup(null)
-    }
-  }
-
-  const handleDrop = (e: React.DragEvent, toGroupKey: string, toSectionKey: string) => {
-    e.preventDefault()
-    if (!draggedStudent) return
-
-    const { student, fromGroupKey, fromSectionKey } = draggedStudent
-
-    if (fromGroupKey === toGroupKey && fromSectionKey === toSectionKey) {
-      setDraggedStudent(null)
-      setDragOverGroup(null)
-      return
-    }
-
-    const isComingFromUnassigned = fromGroupKey === "__unassigned__"
-    const isGoingToUnassigned = toGroupKey === "__unassigned__"
-
-    if (!isComingFromUnassigned || !isGoingToUnassigned) {
-      setSections((prev) =>
-        prev.map((sec) => {
-          if (sec.key !== fromSectionKey && sec.key !== toSectionKey) return sec
-          return {
-            ...sec,
-            groups: sec.groups.map((g) => {
-              if (g.key === fromGroupKey)
-                return { ...g, members: g.members.filter((m) => m.id !== student.id) }
-              if (g.key === toGroupKey)
-                return { ...g, members: [...g.members, student] }
-              return g
-            }),
+          if (section.key === sectionKey && group.name === groupName) {
+            return { ...group, members: [...membersWithoutStudent, student] }
           }
-        })
-      )
-    }
-    if (isComingFromUnassigned) {
-      setUnassignedStudents((prev) => prev.filter((s) => s.id !== student.id))
-    }
-    if (isGoingToUnassigned) {
-      setUnassignedStudents((prev) =>
-        prev.some((s) => s.id === student.id) ? prev : [...prev, student]
-      )
-    }
 
-    setDraggedStudent(null)
-    setDragOverGroup(null)
+          return membersWithoutStudent.length === group.members.length
+            ? group
+            : { ...group, members: membersWithoutStudent }
+        }),
+      }))
+    )
+    setUnassignedStudents(prev =>
+      prev.filter((unassigned) => !isSameStudent(unassigned, student))
+    )
   }
 
-  const handleContainerDragOver = (e: React.DragEvent<HTMLDivElement>) => {
-    const container = scrollContainerRef.current
-    if (!container) return
+  const handleUnassignStudent = (sectionKey: string, groupName: string, student: Student) => {
+    setSections(prev =>
+      prev.map((section) => {
+        if (section.key !== sectionKey) return section
 
-    const scrollThreshold = 50 // pixels from the edge to trigger scroll
-    const scrollSpeed = 10 // pixels to scroll per frame
-
-    const rect = container.getBoundingClientRect()
-    const mouseY = e.clientY
-
-    if (rect.bottom - mouseY < scrollThreshold) {
-      container.scrollTop += scrollSpeed
-    } else if (mouseY - rect.top < scrollThreshold) {
-      container.scrollTop -= scrollSpeed
-    }
+        return {
+          ...section,
+          groups: section.groups.map((group) =>
+            group.name === groupName
+              ? {
+                  ...group,
+                  members: group.members.filter(
+                    (assigned) => !isSameStudent(assigned, student)
+                  ),
+                }
+              : group
+          ),
+        }
+      })
+    )
+    setUnassignedStudents(prev =>
+      prev.some((unassigned) => isSameStudent(unassigned, student))
+        ? prev
+        : [...prev, student]
+    )
   }
-
+  
   const isEdit = mode === "edit"
 
   return (
@@ -592,24 +612,21 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
                     </Button>
                   }
                 />
+                <SearchInstructionDialog />
               </div>
             </CardHeader>
           </Card>
 
           <div
             ref={scrollContainerRef}
-            onDragOver={handleContainerDragOver}
             className="w-full lg:flex-1 pb-4 space-y-4"
           >
             {/* Unassigned Students */}
-            <div className="w-full"
-              onDragOver={(e) => { e.preventDefault() }}
-              onDrop={(e) => handleDrop(e, "__unassigned__", "__global__")}>
+            <div className="w-full">
               <div className="border-2 border-dashed rounded-lg p-3 bg-slate-50/80 shadow-sm border-slate-200">
                 <div className="flex items-center justify-between gap-2 mb-3">
                   <div>
                     <p className="text-sm font-semibold text-slate-700">Unassigned Students</p>
-                    <p className="text-xs text-slate-500">Drag into any section group</p>
                   </div>
                   <span className="text-xs font-semibold text-slate-700 bg-slate-200 px-2 py-1 rounded">
                     {unassignedStudents.length}
@@ -627,11 +644,6 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
                         <StudentBlock
                           key={student.id}
                           student={student}
-                          onDragStart={handleDragStart}
-                          onDragEnd={handleDragEnd}
-                          isDimmed={draggedStudent?.student.id === student.id}
-                          fromGroup="__unassigned__"
-                          fromSection="__global__"
                         />
                       ))}
                   </div>
@@ -642,9 +654,12 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
               <SectionCard
                 key={section.key}
                 section={section}
+                firstGroupKey={firstGroupKey}
+                open={section.key === firstGroupSectionKey ? firstGroupSectionOpen : undefined}
+                onOpenChange={section.key === firstGroupSectionKey ? setFirstGroupSectionOpen : undefined}
                 unassigned={unassignedStudents}
-                draggedStudent={draggedStudent}
-                dragOverGroup={dragOverGroup}
+                onAssignStudent={handleAssignStudent}
+                onUnassignStudent={handleUnassignStudent}
                 onUnassignAll={handleUnassignAll}
                 onAddGroup={handleAddGroup}
                 onRenameSection={handleRenameSection}
@@ -654,11 +669,6 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
                 deleteSectionDescription={isEdit
                   ? "Students will return to the unassigned pool. On save, the section and its groups are archived; all session data of students is preserved."
                   : undefined}
-                onDragStart={handleDragStart}
-                onDragEnd={handleDragEnd}
-                onDragOver={handleDragOver}
-                onDragLeave={handleDragLeave}
-                onDrop={handleDrop}
                 availableSections={sections
                   .filter((s) => s.key !== section.key)
                   .map((s) => ({ id: s.key, label: s.name }))}

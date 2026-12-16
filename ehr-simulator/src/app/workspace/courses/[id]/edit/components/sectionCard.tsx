@@ -20,9 +20,12 @@ export function generateGroupNames(count: number): string[] {
 
 interface SectionCardProps {
   section: SectionDraft
+  firstGroupKey?: string
+  open?: boolean
+  onOpenChange?: (open: boolean) => void
   unassigned: Student[]
-  draggedStudent: { student: Student; fromGroupKey: string; fromSectionKey: string } | null
-  dragOverGroup: string | null
+  onAssignStudent: (sectionId: string, groupName: string, student: Student) => void
+  onUnassignStudent: (sectionId: string, groupName: string, student: Student) => void
   onUnassignAll: (sectionKey: string) => void
   onAddGroup: (sectionKey: string) => void
   onRenameSection: (sectionKey: string, newName: string) => void
@@ -30,20 +33,18 @@ interface SectionCardProps {
   onDeleteGroup: (sectionKey: string, groupKey: string) => void
   onDeleteSection?: (sectionKey: string) => void
   deleteSectionDescription?: string
-  onDragStart: (e: React.DragEvent, student: Student, fromGroupKey?: string, fromSectionKey?: string) => void
-  onDragEnd: () => void
-  onDragOver: (e: React.DragEvent, sectionKey: string, groupKey: string) => void
-  onDragLeave: (e: React.DragEvent) => void
-  onDrop: (e: React.DragEvent, toGroupKey: string, toSectionKey: string) => void
   availableSections?: { id: string; label: string }[]
   onMoveGroup?: (fromSectionKey: string, groupKey: string, toSectionKey: string) => void
 }
 
 export const SectionCard = ({
   section,
+  firstGroupKey,
+  open,
+  onOpenChange,
   unassigned,
-  draggedStudent,
-  dragOverGroup,
+  onAssignStudent,
+  onUnassignStudent,
   onUnassignAll,
   onAddGroup,
   onRenameSection,
@@ -51,11 +52,6 @@ export const SectionCard = ({
   onDeleteGroup,
   onDeleteSection,
   deleteSectionDescription,
-  onDragStart,
-  onDragEnd,
-  onDragOver,
-  onDragLeave,
-  onDrop,
   availableSections = [],
   onMoveGroup,
 }: SectionCardProps) => {
@@ -81,7 +77,11 @@ export const SectionCard = ({
   }
 
   return (
-    <Collapsible className="rounded-lg border bg-white border-slate-200 pt-0 pb-4">
+    <Collapsible
+      open={open}
+      onOpenChange={onOpenChange}
+      className="rounded-lg border bg-white border-slate-200 pt-0 pb-4"
+    >
       <div className="flex justify-between bg-slate-50 rounded-t-md transition-all">
         {editingName ? (
           <div className="cursor-pointer flex items-center gap-4 px-4 py-3 flex-1 min-w-0">
@@ -200,13 +200,10 @@ export const SectionCard = ({
                         key={group.key}
                         group={group}
                         sectionKey={section.key}
-                        draggedStudent={draggedStudent}
-                        dragOverGroup={dragOverGroup}
-                        onDragStart={onDragStart}
-                        onDragEnd={onDragEnd}
-                        onDragOver={onDragOver}
-                        onDragLeave={onDragLeave}
-                        onDrop={onDrop}
+                        isFirstGroup={group.key === firstGroupKey}
+                        availableStudents={unassigned}
+                        onAssignStudent={onAssignStudent}
+                        onUnassignStudent={onUnassignStudent}
                         onRenameGroup={onRenameGroup}
                         onDeleteGroup={onDeleteGroup}
                         availableSections={availableSections}
