@@ -13,6 +13,7 @@ export type Member = Pick<DBUser, "id"> & { name: string };
 export type Group = Pick<DBGroup, "id" | "name"> & {
   caseSessionId: DBCaseSession["id"];
   currentPhase: DBCaseSession["current_phase"];
+  feedback: DBCaseSession["feedback"];
   members: Member[];
 };
 
@@ -33,9 +34,12 @@ export type Course = Tables<"courses"> & {
   sections: Section[];
 };
 
-export type FeedbackTarget =
-  | { kind: "group"; groupId: string; groupName: string }
-  | { kind: "individual"; studentId: string; studentName: string; groupName: string };
+export type FeedbackTarget = {
+  kind: "group";
+  groupId: string;
+  groupName: string;
+  caseSessionId: string;
+};
 
 
 export type ActiveSimView = {

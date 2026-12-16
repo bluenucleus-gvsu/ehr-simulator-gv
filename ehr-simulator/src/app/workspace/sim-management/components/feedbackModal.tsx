@@ -3,17 +3,23 @@ import { useState } from "react";
 
 type Props = {
   title: string;
+  initialFeedback?: string;
   onClose: () => void;
-  onSubmit: (feedback: string) => void;
+  onSubmit: (feedback: string) => Promise<boolean>;
 };
 
-export default function FeedbackModal({ title, onClose, onSubmit }: Props) {
-  const [feedback, setFeedback] = useState("");
+export default function FeedbackModal({
+  title,
+  initialFeedback = "",
+  onClose,
+  onSubmit,
+}: Props) {
+  const [feedback, setFeedback] = useState(initialFeedback);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (!feedback.trim()) return;
-    onSubmit(feedback.trim());
-    onClose();
+    const success = await onSubmit(feedback.trim());
+    if (success) onClose();
   };
 
   return (

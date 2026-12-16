@@ -3,6 +3,7 @@
 import { useState, useMemo } from "react";
 import FeedbackModal from "@/app/workspace/sim-management/components/feedbackModal";
 import { FeedbackTarget, ActiveSimView } from "@/lib/sim-management";
+import { submitFeedback } from "@/actions/sim-management";
 import ReleasePanelDialog from "./ReleasePanelDialog";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -28,7 +29,13 @@ export default function SimulationGroupsView({
 }) {
   const { simulation, courseName, sectionName } = activeSimView;
   const [feedbackTarget, setFeedbackTarget] = useState<FeedbackTarget | null>(null);
-  const [submittedFeedback, setSubmittedFeedback] = useState<Record<string, string>>({});
+  const [submittedFeedback, setSubmittedFeedback] = useState<Record<string, string>>(() =>
+    Object.fromEntries(
+      simulation.groups
+        .filter((group) => !!group.feedback)
+        .map((group) => [group.caseSessionId, group.feedback as string])
+    )
+  );
   const phases = simulation.phaseCount;
 
   const sortedGroups = useMemo(() => {
@@ -43,8 +50,20 @@ export default function SimulationGroupsView({
     caseSessionId: string;
   } | null>(null);
 
-  const handleSubmit = (key: string, feedback: string) => {
-    setSubmittedFeedback((prev) => ({ ...prev, [key]: feedback }));
+  const handleSubmit = async (
+    sessionId: string,
+    groupId: string,
+    feedback: string
+  ) => {
+    const result = await submitFeedback(sessionId, groupId, feedback);
+    if (result.success) {
+      setSubmittedFeedback((prev) => ({ ...prev, [sessionId]: feedback }));
+      toast.success("Feedback submitted.");
+      return true;
+    }
+
+    toast.error("Failed to submit feedback.");
+    return false;
   };
 
   const openReleasePanel = (id: string, name: string) => {
@@ -85,8 +104,7 @@ export default function SimulationGroupsView({
 
       <div className="grid gap-6 px-6 md:grid-cols-2">
         {sortedGroups.map((group) => {
-          const groupFeedbackKey = `group:${group.id}`;
-          const hasGroupFeedback = !!submittedFeedback[groupFeedbackKey];
+          const hasGroupFeedback = !!submittedFeedback[group.caseSessionId];
 
           return (
             <Card key={group.id} data-testid={`group-card-${group.id}`} className="p-4">
@@ -98,13 +116,13 @@ export default function SimulationGroupsView({
                       kind: "group",
                       groupId: group.id,
                       groupName: group.name,
+                      caseSessionId: group.caseSessionId,
                     })
                   }
                   className={`px-3 py-1 text-xs rounded-md font-medium ${hasGroupFeedback
                     ? "bg-green-50 text-green-700 border border-green-300"
                     : "bg-blue-600 text-white hover:bg-blue-700"
                     }`}
-                  disabled={true}
                 >
                   {hasGroupFeedback ? "✓ Group Feedback Given" : "Give Group Feedback"}
                 </button>
@@ -161,19 +179,16 @@ export default function SimulationGroupsView({
 
       {feedbackTarget && (
         <FeedbackModal
-          title={
-            feedbackTarget.kind === "group"
-              ? `Group Feedback – ${feedbackTarget.groupName}`
-              : `Individual Feedback – ${feedbackTarget.studentName}`
-          }
+          title={`Group Feedback – ${feedbackTarget.groupName}`} //`Individual Feedback – ${feedbackTarget.studentName}`
           onClose={() => setFeedbackTarget(null)}
-          onSubmit={(text) => {
-            const key =
-              feedbackTarget.kind === "group"
-                ? `group:${feedbackTarget.groupId}`
-                : `member:${feedbackTarget.studentId}`;
-            handleSubmit(key, text);
-          }}
+          initialFeedback={submittedFeedback[feedbackTarget.caseSessionId]}
+          onSubmit={(text) =>
+            handleSubmit(
+              feedbackTarget.caseSessionId,
+              feedbackTarget.groupId,
+              text
+            )
+          }
         />
       )}
 
