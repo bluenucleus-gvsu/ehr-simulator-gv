@@ -14,7 +14,7 @@ const createHeaderNames = (title: string) => ({
   provider: "Ordering Provider",
 });
 
-function orderRowFromMedicationOrder(row: BundleMedOrder): OrderTitleRow {
+function orderRowFromMedicationOrder(row: BundleMedOrder, previewPhase: number | null): OrderTitleRow {
   const med = row.medications;
   const generic = (med?.generic_name ?? "").trim() || "Medication";
   const brand = (med?.brand_name ?? "").trim();
@@ -44,12 +44,13 @@ function orderRowFromMedicationOrder(row: BundleMedOrder): OrderTitleRow {
     details,
     status,
     provider: (row.ordering_provider ?? "").trim() || "N/A",
+    previewPhase,
   };
 }
 
 const OrdersPage = () => {
   const { caseBundle } = useSimulationCase();
-  const { isPresim, releasedItems } = useSimSessionContext();
+  const { isPresim, releasedItems, isAdminPreview } = useSimSessionContext();
   const dbOrders: Order[] = caseBundle?.orders ?? [];
   const releasedOrders = releasedItems.order_releases;
   const releasedMedOrders = releasedItems.medication_order_releases;
@@ -62,6 +63,9 @@ const OrdersPage = () => {
     [releasedMedOrders],
   );
 
+  const previewPhaseFor = (phase: number | null | undefined) =>
+    isAdminPreview && (phase ?? 1) > 1 ? phase ?? 1 : null;
+
   const filterByCategory = (categoryNames: string[]) => {
     const lookup = new Set(categoryNames.map((name) => name.toLowerCase()));
     return dbOrders
@@ -72,7 +76,8 @@ const OrdersPage = () => {
           releasedOrderIds,
         ),
       )
-      .filter((order) => lookup.has(order.category.toLowerCase()));
+      .filter((order) => lookup.has(order.category.toLowerCase()))
+      .map((order) => ({ ...order, previewPhase: previewPhaseFor(order.phase) }));
   };
 
   const nursingData = filterByCategory(["Nursing"]);
@@ -89,7 +94,7 @@ const OrdersPage = () => {
         releasedMedOrderIds,
       ),
     )
-    .map(orderRowFromMedicationOrder);
+    .map((order) => orderRowFromMedicationOrder(order, previewPhaseFor(order.phase)));
 
   const orderColumns: OrderTitleColumn[] = ["details", "status", "provider"]
 

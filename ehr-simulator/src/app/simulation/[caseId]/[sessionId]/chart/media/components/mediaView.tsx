@@ -101,14 +101,19 @@ export default function MediaView({ caseId, sessionId }: Readonly<MediaViewProps
   return (
     <div className="h-full w-full overflow-y-auto bg-gray-100 p-8 pb-0">
       <div className="flex h-full flex-col gap-4 overflow-y-auto rounded-t-lg border bg-gray-100 p-4 inset-shadow-sm">
-        {sortedMedia.map(({ item, displayOffset }) => (
-          <MediaDialog
-            key={item.id}
-            media={item}
-            previewPhase={isAdminPreview && item.phase > 1 ? item.phase : undefined}
-            time={formatMediaTime(simStartTime, displayOffset)}
-          />
-        ))}
+        {sortedMedia.map(({ item, displayOffset }) => {
+          const previewPhase = isAdminPreview && item.phase > 1 ? item.phase : undefined;
+          return (
+            <MediaDialog
+              key={item.id}
+              media={item}
+              previewPhase={previewPhase}
+              // In preview the phase badge replaces the timestamp (phase > 1 items
+              // have no real time offset; the preview release time is synthetic).
+              time={previewPhase ? null : formatMediaTime(simStartTime, displayOffset)}
+            />
+          );
+        })}
       </div>
     </div>
   );

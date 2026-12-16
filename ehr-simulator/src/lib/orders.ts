@@ -29,7 +29,11 @@ export const ORDER_CATEGORIES: OrderCategory[] = [
 ];
 
 /** View model for the chart's orders table; plain `Order` rows pass through directly, medication orders get mapped. */
-export type OrderTitleRow = { title: string } & Record<OrderTitleColumn, string>;
+export type OrderTitleRow = {
+  title: string;
+  /** Set in faculty/admin preview for items with phase > 1. */
+  previewPhase?: number | null;
+} & Record<OrderTitleColumn, string>;
 
 /** Column ids rendered by OrdersTable (everything except the pinned title column). */
 export type OrderTitleColumn = "details" | "status" | "provider";
