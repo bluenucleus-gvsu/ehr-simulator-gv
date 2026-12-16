@@ -7,7 +7,7 @@ import { createRoleGatedClient } from "./roleGatedClient";
 export async function getAllUsers() {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
@@ -22,7 +22,7 @@ export async function getAllUsers() {
 export async function getAllAdminUsers() {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
@@ -37,7 +37,7 @@ export async function getAllAdminUsers() {
 export async function getAllFacultyUsers() {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
@@ -88,7 +88,7 @@ export async function provisionStudents(students: { email?: string | null; full_
 export async function getUsersByEmails(emails: string[]) {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
@@ -102,7 +102,7 @@ export async function getUsersByEmails(emails: string[]) {
 export async function getUsersGroupId(userId: string) {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
@@ -148,7 +148,7 @@ export async function getUsersGroupId(userId: string) {
 export async function getUserRole(userId: string): Promise<string | null> {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data: profile, error } = await supabase

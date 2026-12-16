@@ -25,7 +25,7 @@ export async function getAllCourses(
 ): Promise<ActionResponse<Course[] | null>> {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   let query = supabase.from("courses").select("*");
@@ -52,7 +52,7 @@ export async function getAllCourses(
 export async function getCourseById(id: string): Promise<ActionResponse<Course | null>> {
   const supabase = createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
@@ -80,7 +80,7 @@ export async function getCourseById(id: string): Promise<ActionResponse<Course |
 export async function getSectionsByCourseId(id: string) {
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
@@ -109,7 +109,7 @@ export async function getSectionsByCourseId(id: string) {
 export async function getCourseFull(id: string) {
   const supabase = createClient<Database>(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SERVICE_ROLE_KEY!
+    process.env.SUPABASE_SECRET_KEY!
   );
 
   const { data, error } = await supabase
