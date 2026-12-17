@@ -128,6 +128,7 @@ export async function getCourseFull(id: string) {
         groups (
           id,
           name,
+          color,
           group_members (
             student:users ( id, email, full_name )
           )
@@ -164,6 +165,19 @@ export async function saveCourseEdits(courseId: string | null, payload: CourseDr
     if (error) {
       console.error("save_course_edits error:", error);
       return { success: false, message: "Failed to save the course. Please try again.", error };
+    }
+
+    const colorUpdates = diff.groups_upsert.map((group) =>
+      supabase
+        .from("groups")
+        .update({ color: group.color } as never)
+        .eq("id", group.id)
+    );
+    const results = await Promise.all(colorUpdates);
+    const colorError = results.find((result) => result.error)?.error;
+    if (colorError) {
+      console.error("group color update error:", colorError);
+      return { success: false, message: "The course was saved, but group colors could not be saved.", error: colorError };
     }
 
     revalidatePath(routes.workspace.courses.getHref(), 'layout');
@@ -255,6 +269,7 @@ export async function getCourseEditState(
         section_id, 
         name, 
         active, 
+        color,
           group_members (
             id, 
             student_id, 
@@ -277,6 +292,7 @@ export async function getCourseEditState(
         id: group.id,
         section_id: group.section_id,
         name: group.name,
+        color: (group as typeof group & { color?: string }).color ?? "#FFFFFF",
         active: group.active,
         memberships: group.group_members.map((member) => ({
           id: member.id,

@@ -140,6 +140,7 @@ export async function getSectionSimulationDetails(sectionAssignmentId: string) {
         group: groups(
           id,
           name,
+          color,
           group_members (
             id,
             student:users (
@@ -180,6 +181,7 @@ export async function getSectionSimulationDetails(sectionAssignmentId: string) {
       return {
         id: group.id,
         name: group.name,
+        color: group.color,
         caseSessionId: session.id,
         currentPhase: session.current_phase ?? 1,
         members: (group.group_members ?? [])

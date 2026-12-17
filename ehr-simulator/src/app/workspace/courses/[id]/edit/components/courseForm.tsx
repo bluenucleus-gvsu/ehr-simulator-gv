@@ -32,10 +32,13 @@ import type { Tables } from "@/../database.types";
 
 export type Student = Pick<Tables<"users">, "id" | "email" | "full_name">;
 
+export type Colors = '#FFFFFF' | '#DBEAFE' | '#DCFCE7' | '#FEE2E2'
+
 export type GroupDraft = {
   key: string;
   id?: string;
   name: string;
+  color: Colors;
   members: Student[];
 };
 
@@ -107,6 +110,7 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
           key: grp.id ?? `group-${i}-${grp.name}`,
           id: grp.id,
           name: grp.name,
+          color: (grp as typeof grp & { color?: Colors }).color ?? "#FFFFFF",
           members: grp.group_members
             .map((gm) => gm.student)
             .filter((s): s is Student => s !== null),
@@ -131,6 +135,7 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
       groups: sec.groups.map((grp) => ({
         id: grp.id ?? null,
         name: grp.name.trim(),
+        color: grp.color,
         member_ids: grp.members
           .map((m) => (m.email ? emailToUserId[m.email] : undefined))
           .filter((id): id is string => id != null),
@@ -272,6 +277,7 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
         const groups: GroupDraft[] = names.map((name, gi) => ({
           key: crypto.randomUUID(),
           name,
+          color: "#FFFFFF",
           members: assigned.filter((_, si) => si % numGroups === gi),
         }))
         return { ...sec, groups }
@@ -305,7 +311,7 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
             break
           }
         }
-        return { ...sec, groups: [...sec.groups, { key: crypto.randomUUID(), name, members: [] }] }
+        return { ...sec, groups: [...sec.groups, { key: crypto.randomUUID(), name, color: "#FFFFFF", members: [] }] }
       })
     )
   }
@@ -325,9 +331,22 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
           ...sec,
           groups: sec.groups.map((g) => (g.key === groupKey ? { ...g, name: newName } : g)),
         }
-      })
-    )
-  }
+      }))
+    }
+
+  const handleChangeGroupColor = (sectionKey: string, groupKey: string, color: Colors) => {
+      setSections((prev) =>
+        prev.map((sec) => {
+          if (sec.key !== sectionKey) return sec
+          return {
+            ...sec,
+            groups: sec.groups.map((group) =>
+              group.key === groupKey ? { ...group, color } : group
+            ),
+          }
+        })
+      )
+    }
 
   const handleDeleteGroup = (sectionKey: string, groupKey: string) => {
     const grp = sections.find((s) => s.key === sectionKey)?.groups.find((g) => g.key === groupKey)
@@ -649,6 +668,7 @@ export default function CourseForm({ mode, courseId, initialCourse, isAdmin = fa
                 onAddGroup={handleAddGroup}
                 onRenameSection={handleRenameSection}
                 onRenameGroup={handleRenameGroup}
+                onChangeGroupColor={handleChangeGroupColor}
                 onDeleteGroup={handleDeleteGroup}
                 onDeleteSection={handleDeleteSection}
                 deleteSectionDescription={isEdit

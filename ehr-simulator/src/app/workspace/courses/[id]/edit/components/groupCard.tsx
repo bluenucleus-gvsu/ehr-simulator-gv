@@ -1,6 +1,6 @@
 "use client"
 import { useState } from "react"
-import { Pencil, Check, User, ArrowUpDown, Trash2 } from "lucide-react"
+import { Pencil, Check, User, ArrowUpDown, Trash2, Palette } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
@@ -9,7 +9,7 @@ import {
   PopoverContent,
   PopoverTrigger,
 } from "@/components/ui/popover"
-import { Student, GroupDraft } from "./courseForm"
+import { Student, GroupDraft, Colors } from "./courseForm"
 import StudentBlock from "./studentBlock"
 import UnassignDialog from "./unassignDialog"
 
@@ -24,6 +24,7 @@ interface GroupCardProps {
   onDragLeave: (e: React.DragEvent) => void
   onDrop: (e: React.DragEvent, toGroupKey: string, toSectionKey: string) => void
   onRenameGroup: (sectionKey: string, groupKey: string, newName: string) => void
+  onChangeGroupColor: (sectionKey: string, groupKey: string, color: Colors) => void
   onDeleteGroup: (sectionKey: string, groupKey: string) => void
   /** Other sections this group can be moved to */
   availableSections?: { id: string; label: string }[]
@@ -42,6 +43,7 @@ export const GroupCard = ({
   onDragLeave,
   onDrop,
   onRenameGroup,
+  onChangeGroupColor,
   onDeleteGroup,
   availableSections = [],
   onMoveGroup,
@@ -49,6 +51,7 @@ export const GroupCard = ({
   const [editing, setEditing] = useState(false)
   const [editValue, setEditValue] = useState("")
   const [movePopoverOpen, setMovePopoverOpen] = useState(false)
+  const [colorPopoverOpen, setColorPopoverOpen] = useState(false)
 
   const groupKey = group.key
   const students = group.members
@@ -81,18 +84,26 @@ export const GroupCard = ({
     setMovePopoverOpen(false)
   }
 
+  const handleColorChange = (color: Colors) => {
+    onChangeGroupColor(sectionKey, groupKey, color)
+    setColorPopoverOpen(false)
+  }
+
   return (
     <div
       onDragOver={(e) => onDragOver(e, sectionKey, groupKey)}
       onDragLeave={onDragLeave}
       onDrop={(e) => onDrop(e, groupKey, sectionKey)}
-      className={`bg-white border rounded-lg p-3 shadow-sm transition-all flex flex-col ${isOver
+      style={{ backgroundColor: group.color }}
+      className={`border rounded-lg p-3 shadow-sm transition-all flex flex-col ${isOver
         ? "ring-2 ring-blue-400 bg-blue-50 shadow-md"
         : "border-slate-200 hover:shadow-md"
         }`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-slate-100 min-w-0">
+      <div
+        className="flex items-center justify-between gap-2 mb-2 pb-2 border-b min-w-0"
+      >
         {editing ? (
           <div className="flex items-center gap-1.5 flex-1 min-w-0">
             <Input
@@ -120,6 +131,43 @@ export const GroupCard = ({
             >
               <Pencil className="w-3 h-3 text-slate-400" />
             </Button>
+
+            <Popover open={colorPopoverOpen} onOpenChange={setColorPopoverOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="cursor-pointer h-6 w-6 p-0 shrink-0"
+                  title="Change group color"
+                >
+                  <Palette className="w-3 h-3 text-slate-400" />
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent align="start" sideOffset={4} className="w-44 p-1.5">
+                <p className="text-xs font-semibold text-slate-500 px-2 py-1">Group color</p>
+                <div className="flex flex-col gap-0.5">
+                  {([
+                    [1, "#FFFFFF", "Default"],
+                    [2, "#DBEAFE", "Blue"],
+                    [3, "#DCFCE7", "Green"],
+                    [4, "#FEE2E2", "Red"],
+                  ] as [number, Colors, string][]).map(([idx, color, label]) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => handleColorChange(color)}
+                      className="w-full flex items-center gap-2 text-left text-xs px-2 py-1.5 rounded hover:bg-slate-100 text-slate-700 transition-colors cursor-pointer"
+                    >
+                      <span
+                        className="h-4 w-4 rounded border border-slate-300"
+                        style={{ backgroundColor: color }}
+                      />
+                      {label}
+                    </button>
+                  ))}
+                </div>
+              </PopoverContent>
+            </Popover>
 
             {/* Move to section */}
             {availableSections.length > 0 && onMoveGroup && (

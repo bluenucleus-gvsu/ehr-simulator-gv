@@ -89,7 +89,7 @@ export default function SimulationGroupsView({
           const hasGroupFeedback = !!submittedFeedback[groupFeedbackKey];
 
           return (
-            <Card key={group.id} data-testid={`group-card-${group.id}`} className="p-4">
+            <Card key={group.id} style={{ backgroundColor: group.color }} data-testid={`group-card-${group.id}`} className="p-4">
               <div className="flex items-center justify-between">
                 <h4 className="font-semibold text-gray-800">{group.name}</h4>
                 <button
