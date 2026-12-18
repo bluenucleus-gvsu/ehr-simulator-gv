@@ -4,7 +4,7 @@ import { ChevronDown, Pencil, Check, Plus, Trash2, UserX } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Student, SectionDraft } from "./courseForm"
+import { Colors, Student, SectionDraft } from "./courseForm"
 import { GroupCard } from "./groupCard"
 import UnassignDialog from "./unassignDialog"
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible"
@@ -27,6 +27,7 @@ interface SectionCardProps {
   onAddGroup: (sectionKey: string) => void
   onRenameSection: (sectionKey: string, newName: string) => void
   onRenameGroup: (sectionKey: string, groupKey: string, newName: string) => void
+  onChangeGroupColor: (sectionKey: string, groupKey: string, color: Colors) => void
   onDeleteGroup: (sectionKey: string, groupKey: string) => void
   onDeleteSection?: (sectionKey: string) => void
   deleteSectionDescription?: string
@@ -48,6 +49,7 @@ export const SectionCard = ({
   onAddGroup,
   onRenameSection,
   onRenameGroup,
+  onChangeGroupColor,
   onDeleteGroup,
   onDeleteSection,
   deleteSectionDescription,
@@ -208,6 +210,7 @@ export const SectionCard = ({
                         onDragLeave={onDragLeave}
                         onDrop={onDrop}
                         onRenameGroup={onRenameGroup}
+                        onChangeGroupColor={onChangeGroupColor}
                         onDeleteGroup={onDeleteGroup}
                         availableSections={availableSections}
                         onMoveGroup={onMoveGroup}

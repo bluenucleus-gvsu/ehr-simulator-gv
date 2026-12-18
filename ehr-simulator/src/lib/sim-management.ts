@@ -10,7 +10,7 @@ type DBSection = Tables<"sections">;
 // Member: id comes from users, name is derived (full_name || email) so stays string
 export type Member = Pick<DBUser, "id"> & { name: string };
 
-export type Group = Pick<DBGroup, "id" | "name"> & {
+export type Group = Pick<DBGroup, "id" | "name" | "color"> & {
   caseSessionId: DBCaseSession["id"];
   currentPhase: DBCaseSession["current_phase"];
   members: Member[];

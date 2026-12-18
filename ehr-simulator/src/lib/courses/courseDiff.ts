@@ -1,6 +1,7 @@
 type GroupDraft<Id extends string | null = string | null> = {
   id: Id;
   name: string;
+  color?: string;
   member_ids: string[];
 };
 
@@ -34,6 +35,7 @@ type GroupState = {
   id: string;
   section_id: string;
   name: string;
+  color?: string;
   active: boolean;
   memberships: MembershipState[];
 };
@@ -51,7 +53,7 @@ export type CourseState = {
 
 export type SectionUpsert = { id: string; name: string };
 
-type GroupUpsert = SectionUpsert & { section_id: string };
+type GroupUpsert = SectionUpsert & { section_id: string; color: string };
 
 type GroupSectionMove = {
   group_id: string;
@@ -124,6 +126,7 @@ export function resolveDraftIds(
         groups: section.groups.map((group) => ({
           id: group.id ?? newId(),
           name: group.name,
+          color: group.color ?? "#FFFFFF",
           member_ids: group.member_ids,
         })),
       };
@@ -209,7 +212,12 @@ export function buildCourseDiff(state: CourseState, draft: ResolvedCourseDraft):
     group_section_moves: groupSectionMoves,
     sections_upsert: draft.sections.map((s) => ({ id: s.id, name: s.name.trim() })),
     groups_upsert: draft.sections.flatMap((s) =>
-      s.groups.map((g) => ({ id: g.id, name: g.name.trim(), section_id: s.id })),
+      s.groups.map((g) => ({
+        id: g.id,
+        name: g.name.trim(),
+        section_id: s.id,
+        color: g.color ?? "#FFFFFF",
+      })),
     ),
     members_to_deactivate: membersToDeactivate,
     members_to_reactivate: membersToReactivate,

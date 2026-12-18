@@ -178,7 +178,7 @@ describe("buildCourseDiff — create", () => {
             {
               id: null,
               name: "Section 01",
-              groups: [{ id: null, name: "Group A", member_ids: ["stu-1", "stu-2"] }],
+              groups: [{ id: null, name: "Group A", color: "#DBEAFE", member_ids: ["stu-1", "stu-2"] }],
             },
           ],
         }),
@@ -193,7 +193,7 @@ describe("buildCourseDiff — create", () => {
     expect(diff.sections_upsert).toHaveLength(1);
     expect(diff.sections_upsert[0].id).toBe("new-1");
     expect(diff.groups_upsert).toEqual([
-      { id: "new-2", name: "Group A", section_id: "new-1" },
+      { id: "new-2", name: "Group A", section_id: "new-1", color: "#DBEAFE" },
     ]);
     expect(diff.members_to_deactivate).toEqual([]);
     expect(diff.members_to_reactivate).toEqual([]);
@@ -279,6 +279,7 @@ describe("buildCourseDiff removes sections/groups/members", () => {
       id: "grp-1",
       name: "G1",
       section_id: "new-1",
+      color: "#FFFFFF",
     });
   });
 
