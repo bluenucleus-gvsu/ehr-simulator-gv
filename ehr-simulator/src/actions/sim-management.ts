@@ -1,3 +1,5 @@
+"use server";
+
 import { createServerSupabase } from "@/utils/supabase/server";
 import { Course, Simulation, Group, Section } from "@/lib/sim-management";
 import { User } from "@/actions/courses";
@@ -23,7 +25,7 @@ export async function getActiveCourses(): Promise<Course[]> {
         presim_time,
         case_id,
         cases (id, name, first_name, last_name, phase_count),
-        case_sessions (id, group_id, current_phase, status)
+        case_sessions (id, group_id, current_phase, status, feedback)
       ),
       groups (
         id,
@@ -75,6 +77,7 @@ export async function getActiveCourses(): Promise<Course[]> {
             name: group.name,
             caseSessionId: session.id,
             currentPhase: session.current_phase ?? 1,
+            feedback: session.feedback ?? null,
             members: (group.group_members ?? [])
               .map((member: any) => ({
                 id: member.student?.id ?? member.id,
@@ -137,6 +140,7 @@ export async function getSectionSimulationDetails(sectionAssignmentId: string) {
       case_sessions (
         id,
         current_phase,
+        feedback,
         group: groups(
           id,
           name,
@@ -182,6 +186,7 @@ export async function getSectionSimulationDetails(sectionAssignmentId: string) {
         name: group.name,
         caseSessionId: session.id,
         currentPhase: session.current_phase ?? 1,
+        feedback: session.feedback ?? null,
         members: (group.group_members ?? [])
           .map((member: any) => ({
             id: member.student?.id ?? member.id,
@@ -205,4 +210,36 @@ export async function getSectionSimulationDetails(sectionAssignmentId: string) {
     courseName: course.name,
     sectionName: section.name,
   };
+}
+
+export async function submitFeedback(
+  sessionId: string,
+  groupId: string,
+  feedback: string
+) {
+  if (!sessionId || !groupId || !feedback.trim()) {
+    return { success: false, error: "Missing session, group, or feedback" };
+  }
+
+  try {
+    const supabase = await createServerSupabase();
+
+    const { data, error } = await supabase
+      .from("case_sessions")
+      .update({ feedback: feedback.trim() })
+      .eq("id", sessionId)
+      .eq("group_id", groupId)
+      .select("id")
+      .maybeSingle();
+
+    if (error) throw error;
+    if (!data) {
+      return { success: false, error: "No matching case session found" };
+    }
+
+    return { success: true };
+  } catch (error) {
+    console.error("Failed to submit feedback:", error);
+    return { success: false, error };
+  }
 }

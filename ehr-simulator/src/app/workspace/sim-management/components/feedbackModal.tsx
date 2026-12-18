@@ -3,17 +3,26 @@ import { useState } from "react";
 
 type Props = {
   title: string;
+  initialFeedback?: string;
   onClose: () => void;
-  onSubmit: (feedback: string) => void;
+  onSubmit: (feedback: string) => Promise<boolean>;
 };
 
-export default function FeedbackModal({ title, onClose, onSubmit }: Props) {
-  const [feedback, setFeedback] = useState("");
+export default function FeedbackModal({
+  title,
+  initialFeedback = "",
+  onClose,
+  onSubmit,
+}: Props) {
+  const [feedback, setFeedback] = useState(initialFeedback);
+  const [saving, setSaving] = useState<boolean>(false);
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
+    setSaving(true)
     if (!feedback.trim()) return;
-    onSubmit(feedback.trim());
-    onClose();
+    const success = await onSubmit(feedback.trim());
+    setSaving(false);
+    if (success) onClose();
   };
 
   return (
@@ -47,10 +56,10 @@ export default function FeedbackModal({ title, onClose, onSubmit }: Props) {
           </button>
           <button
             onClick={handleSubmit}
-            disabled={!feedback.trim()}
+            disabled={!feedback.trim() || saving}
             className="px-4 py-2 text-sm rounded-md bg-blue-600 text-white hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            Submit Feedback
+            {saving ? "Saving..." : "Submit Feedback"}
           </button>
         </div>
       </div>
